@@ -1,0 +1,3783 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0A0A0A" />
+    <title>Ghanovex — Device PiP &amp; Collage Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --matte-950: #070707;
+        --matte-900: #0a0a0a;
+        --matte-850: #111111;
+        --matte-800: #171717;
+        --matte-700: #242424;
+        --pearl-50: #ffffff;
+        --pearl-100: #f5f5f3;
+        --pearl-200: #e2e2dc;
+        --pearl-400: #9c9c95;
+        --pearl-500: #6f6f69;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        min-height: 100%;
+        background: var(--matte-900);
+        color: var(--pearl-100);
+        font-family:
+          "Plus Jakarta Sans",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overscroll-behavior: none;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: "Outfit", system-ui, sans-serif;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+      }
+      .mono {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+
+      /* Top Reveal Trigger Strip (for Mobile Tap / PC Top Edge) */
+      #top-reveal-zone {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 22px;
+        z-index: 29;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        background: transparent;
+        border: 0;
+        padding-top: 4px;
+      }
+      #top-reveal-pill {
+        width: 48px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(245, 245, 243, 0.24);
+        transition: opacity 200ms ease, background 200ms ease;
+      }
+      #top-reveal-zone:hover #top-reveal-pill {
+        background: rgba(245, 245, 243, 0.65);
+      }
+
+      /* Auto-Hiding 3-Zone Top Bar (Hides cleanly after 3s of inactivity) */
+      header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 12px 24px;
+        background: rgba(10, 10, 10, 0.94);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--matte-700);
+        transition:
+          transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+          opacity 220ms ease;
+        transform: translateY(0);
+        opacity: 1;
+      }
+      header.auto-hidden {
+        transform: translateY(-105%);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: "Outfit", sans-serif;
+        font-weight: 600;
+        font-size: 18px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+      }
+      nav button {
+        background: none;
+        border: 0;
+        color: var(--pearl-400);
+        font-size: 13px;
+        font-weight: 500;
+        padding: 8px 0;
+        border-bottom: 2px solid transparent;
+        white-space: nowrap;
+        min-height: 40px;
+      }
+      nav button.active,
+      nav button:hover {
+        color: var(--pearl-100);
+      }
+      nav button.active {
+        border-bottom-color: var(--pearl-100);
+      }
+      .btn-primary {
+        background: var(--pearl-100);
+        color: var(--matte-900);
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        min-height: 40px;
+        transition: background 150ms ease, transform 120ms ease;
+      }
+      .btn-primary:hover {
+        background: var(--pearl-50);
+      }
+      .btn-primary:active {
+        transform: scale(0.98);
+      }
+      .btn-outline {
+        background: transparent;
+        color: var(--pearl-200);
+        border: 1px solid var(--matte-700);
+        border-radius: 8px;
+        padding: 9px 14px;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+        min-height: 40px;
+        transition:
+          background 150ms ease,
+          border-color 150ms ease;
+      }
+      .btn-outline:hover {
+        background: var(--matte-800);
+        border-color: #3a3a3a;
+      }
+      .btn-outline.active {
+        background: var(--pearl-100);
+        color: var(--matte-900);
+        border-color: var(--pearl-100);
+      }
+
+      /* Main Workspace: Zero-Scroll Landscape & Dedicated Portrait */
+      main {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 62px 20px 14px;
+      }
+      .grid-layout {
+        display: grid;
+        grid-template-columns: 356px 1fr;
+        gap: 16px;
+        align-items: stretch;
+      }
+      .sidebar-col {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 0;
+      }
+      .collage-panel {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        transition: opacity 180ms ease;
+      }
+      .collage-panel.locked {
+        opacity: 0.72;
+      }
+      .collage-panel.locked .tg-tile,
+      .collage-panel.locked button {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+      .pip-menu-wrap {
+        position: relative;
+        display: inline-flex;
+      }
+      .pip-dropdown {
+        position: absolute;
+        top: calc(100% + 6px);
+        min-width: 170px;
+        background: rgba(14, 14, 14, 0.97);
+        border: 1px solid rgba(245, 245, 243, 0.2);
+        border-radius: 10px;
+        padding: 6px;
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.92);
+        z-index: 90;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .pip-dropdown.left { left: 0; }
+      .pip-dropdown.right { right: 0; min-width: 245px; padding: 8px; gap: 6px; }
+      .pip-dd-opt {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 7px 10px;
+        border-radius: 7px;
+        border: 0;
+        background: transparent;
+        color: #e2e2dc;
+        font-size: 12px;
+        text-align: left;
+      }
+      .pip-dd-opt:hover { background: rgba(255, 255, 255, 0.08); }
+      .pip-dd-opt.on { background: #f5f5f3; color: #0a0a0a; font-weight: 600; }
+      .stage-panel {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      /* Strict Zero-Vertical-Scroll Landscape Viewport */
+      @media (min-width: 820px) and (orientation: landscape) {
+        html,
+        body {
+          height: 100dvh;
+          overflow: hidden;
+        }
+        body {
+          display: flex;
+          flex-direction: column;
+        }
+        main {
+          width: 100%;
+          flex: 1;
+          min-height: 0;
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+        }
+        main > section:not(.hidden) {
+          flex: 1;
+          min-height: 0;
+          height: 100%;
+        }
+        .collage-panel {
+          flex: 1;
+        }
+        .collage-scroll {
+          max-height: none !important;
+          flex: 1;
+          min-height: 0;
+        }
+        .stage-shell {
+          height: auto !important;
+          flex: 1;
+          min-height: 0;
+        }
+        #mobile-app-dock {
+          display: none !important;
+        }
+      }
+
+      /* Dedicated Portrait Arrangement: Stage First -> Quick Bridge -> Collage + Bottom App Dock */
+      @media (max-width: 819px), (orientation: portrait) {
+        header {
+          padding: 10px 14px;
+          gap: 10px;
+        }
+        nav {
+          gap: 12px;
+          overflow-x: auto;
+        }
+        main {
+          padding: 60px 12px 76px;
+        }
+        .grid-layout {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+        .stage-panel {
+          order: -1;
+        }
+        .stage-shell {
+          height: 38dvh !important;
+          min-height: 230px;
+          max-height: 360px;
+        }
+        #mobile-app-dock {
+          display: flex !important;
+        }
+      }
+
+      /* Fixed Bottom Line App Switcher Bar for Portrait/Mobile */
+      #mobile-app-dock {
+        display: none;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 45;
+        align-items: center;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 8px 12px;
+        background: rgba(12, 12, 12, 0.96);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--matte-700);
+      }
+      .dock-chip {
+        min-height: 34px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid #2b2b2b;
+        background: #141414;
+        color: var(--pearl-200);
+        font-size: 11px;
+        font-weight: 500;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .dock-chip.primary {
+        background: var(--pearl-100);
+        color: var(--matte-900);
+        border-color: var(--pearl-100);
+        font-weight: 600;
+      }
+
+      /* Centered Modals (Upload Progress & Capture Source Picker) */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 12000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(0, 0, 0, 0.78);
+        backdrop-filter: blur(6px);
+      }
+      .modal-backdrop.open {
+        display: flex;
+      }
+      .modal-card {
+        width: 100%;
+        max-width: 460px;
+        background: #111111;
+        border: 1px solid #2c2c2c;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 28px 64px rgba(0, 0, 0, 0.9);
+      }
+      .progress-track {
+        width: 100%;
+        height: 8px;
+        border-radius: 999px;
+        background: #1e1e1e;
+        overflow: hidden;
+        margin: 10px 0;
+      }
+      .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: var(--pearl-100);
+        transition: width 120ms ease-out;
+      }
+      .capture-opt {
+        width: 100%;
+        text-align: left;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid #2a2a2a;
+        background: #0a0a0a;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        margin-bottom: 8px;
+      }
+      .capture-opt:hover {
+        border-color: rgba(245, 245, 243, 0.55);
+        background: #151515;
+      }
+
+      .panel {
+        background: var(--matte-850);
+        border: 1px solid var(--matte-700);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .panel-pad {
+        padding: 16px;
+      }
+      .divider {
+        border-top: 1px solid #1e1e1e;
+        margin: 14px 0;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .between {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .muted {
+        color: var(--pearl-400);
+        font-size: 12px;
+      }
+      select,
+      input[type="text"],
+      input[type="url"] {
+        background: var(--matte-900);
+        border: 1px solid var(--matte-700);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 13px;
+        color: var(--pearl-100);
+        outline: none;
+        min-height: 40px;
+      }
+      select:focus,
+      input:focus {
+        border-color: var(--pearl-100);
+      }
+
+      /* Telegram-Style Media Collage Organizer (Zero Filename Lists) */
+      .filter-tabs {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        background: var(--matte-900);
+        border-radius: 8px;
+        border: 1px solid #1e1e1e;
+      }
+      .filter-tab {
+        flex: 1;
+        border: 0;
+        background: transparent;
+        color: var(--pearl-400);
+        font-size: 12px;
+        font-weight: 500;
+        padding: 7px 8px;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+      .filter-tab.active {
+        background: var(--matte-800);
+        color: var(--pearl-100);
+      }
+      .collage-scroll {
+        max-height: 520px;
+        overflow-y: auto;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .tg-album-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 6px;
+        font-size: 11px;
+        color: var(--pearl-400);
+      }
+      .tg-album-grid {
+        display: grid;
+        gap: 3px;
+        width: 100%;
+      }
+      .tg-tile {
+        position: relative;
+        overflow: hidden;
+        border: 0;
+        background: #0d0d0d;
+        padding: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 92px;
+        outline: none;
+        transition: transform 140ms ease;
+      }
+      .tg-tile:active {
+        transform: scale(0.985);
+      }
+      .tg-tile img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .tg-tile.active::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 2px solid var(--pearl-50);
+        border-radius: inherit;
+        pointer-events: none;
+      }
+      .tg-play-badge {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(
+          180deg,
+          transparent 45%,
+          rgba(0, 0, 0, 0.72) 100%
+        );
+        pointer-events: none;
+      }
+      .tg-play-circle {
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        background: rgba(10, 10, 10, 0.72);
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--pearl-50);
+        font-size: 12px;
+      }
+      .tg-duration {
+        position: absolute;
+        left: 6px;
+        bottom: 6px;
+        background: rgba(10, 10, 10, 0.76);
+        backdrop-filter: blur(4px);
+        color: var(--pearl-100);
+        font-size: 10px;
+        padding: 2px 6px;
+        border-radius: 4px;
+        pointer-events: none;
+      }
+      .tg-doc-card {
+        width: 100%;
+        height: 100%;
+        min-height: 106px;
+        padding: 10px;
+        background: linear-gradient(155deg, #161616, #0d0d0d);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        text-align: left;
+      }
+      .tg-doc-lines {
+        font-size: 10px;
+        line-height: 1.45;
+        color: var(--pearl-400);
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 4;
+        -webkit-box-orient: vertical;
+      }
+      .tg-doc-ext {
+        font-size: 10px;
+        color: var(--pearl-200);
+        letter-spacing: 0.06em;
+      }
+
+      /* Stage with 3-Second Auto-Hiding Top Controls */
+      .stage-shell {
+        position: relative;
+        background: #080808;
+        height: 540px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      @media (max-width: 980px) {
+        .stage-shell {
+          height: 380px;
+        }
+      }
+      .stage-top-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 12px 14px;
+        background: linear-gradient(
+          180deg,
+          rgba(10, 10, 10, 0.92) 0%,
+          rgba(10, 10, 10, 0.56) 72%,
+          transparent 100%
+        );
+        transition:
+          opacity 220ms ease,
+          transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .stage-top-overlay .row {
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+      }
+      .stage-top-overlay.auto-hidden {
+        opacity: 0;
+        transform: translateY(-12px);
+        pointer-events: none;
+      }
+      .stage-body {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .stage-body img,
+      .stage-body video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #080808;
+      }
+      .stage-body iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #0a0a0a;
+      }
+      .doc-box {
+        width: 100%;
+        height: 100%;
+        overflow-y: auto;
+        padding: 64px 28px 28px;
+        white-space: pre-wrap;
+        font-size: 14px;
+        line-height: 1.72;
+        color: var(--pearl-200);
+        background: #0c0c0c;
+      }
+
+      /* Tier 3 Frameless Overlay PiP (Fallback when OS PiP blocked) */
+      #pip-window {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 9999;
+        display: none;
+        background: #0a0a0a;
+        overflow: hidden;
+        user-select: none;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.92);
+        border: 1px solid rgba(245, 245, 243, 0.14);
+        border-radius: 10px;
+      }
+      #pip-window.active {
+        display: block;
+      }
+      #pip-window.resizing {
+        outline: 1px solid rgba(245, 245, 243, 0.55);
+      }
+      #pip-content {
+        width: 100%;
+        height: 100%;
+        position: relative;
+      }
+      #pip-content img,
+      #pip-content video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        pointer-events: none;
+        background: #0a0a0a;
+      }
+      #pip-content .pip-doc {
+        width: 100%;
+        height: 100%;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 46px 18px 18px;
+        white-space: pre-wrap;
+        font-size: 13px;
+        line-height: 1.65;
+        color: var(--pearl-200);
+        background: #0e0e0e;
+      }
+      #pip-content iframe {
+        border: 0;
+        background: #0a0a0a;
+      }
+      .pip-controls {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        z-index: 25;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        transition:
+          opacity 220ms ease,
+          transform 220ms ease;
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .pip-controls.auto-hidden {
+        opacity: 0;
+        transform: translateY(-10px);
+        pointer-events: none;
+      }
+      .pip-ctrl-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .pip-mini-btn {
+        min-width: 34px;
+        height: 34px;
+        padding: 0 8px;
+        border-radius: 8px;
+        border: 1px solid rgba(245, 245, 243, 0.16);
+        background: rgba(10, 10, 10, 0.76);
+        backdrop-filter: blur(8px);
+        color: #f5f5f3;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .pip-mini-btn.on {
+        background: rgba(245, 245, 243, 0.94);
+        color: #0a0a0a;
+        border-color: #f5f5f3;
+      }
+      .pip-progress {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2px;
+        background: rgba(245, 245, 243, 0.14);
+        pointer-events: none;
+      }
+      .pip-progress-fill {
+        height: 100%;
+        width: 0%;
+        background: #f5f5f3;
+      }
+      .pip-corner {
+        position: absolute;
+        width: 44px;
+        height: 44px;
+        z-index: 30;
+        touch-action: none;
+      }
+      .pip-corner.nw {
+        top: 0;
+        left: 0;
+        cursor: nwse-resize;
+      }
+      .pip-corner.ne {
+        top: 0;
+        right: 0;
+        cursor: nesw-resize;
+      }
+      .pip-corner.sw {
+        bottom: 0;
+        left: 0;
+        cursor: nesw-resize;
+      }
+      .pip-corner.se {
+        bottom: 0;
+        right: 0;
+        cursor: nwse-resize;
+      }
+
+      /* Minimized Floating Ghanovex Circle */
+      #pip-circle {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 10000;
+        display: none;
+        width: 56px;
+        height: 56px;
+        border-radius: 999px;
+        background: #0a0a0a;
+        border: 1px solid rgba(245, 245, 243, 0.36);
+        box-shadow: 0 14px 38px rgba(0, 0, 0, 0.85);
+        align-items: center;
+        justify-content: center;
+        touch-action: none;
+      }
+      #pip-circle.active {
+        display: flex;
+      }
+
+      /* Real Device Web & Games Deck */
+      .deck-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 14px;
+      }
+      .shortcut-card {
+        background: var(--matte-900);
+        border: 1px solid var(--matte-700);
+        border-radius: 10px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  <script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
+  <body>
+    <button
+      type="button"
+      id="top-reveal-zone"
+      aria-label="Reveal top navigation bar"
+      title="Show navigation bar"
+    >
+      <span id="top-reveal-pill"></span>
+    </button>
+
+    <header id="main-header">
+      <div class="brand">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 48 48"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle
+            cx="24"
+            cy="24"
+            r="22"
+            stroke="#F5F5F3"
+            stroke-opacity="0.3"
+            stroke-width="1.5"
+          />
+          <path
+            d="M32.5 16.5C30.4 13.8 27.4 12.2 24 12.2C17.5 12.2 12.2 17.5 12.2 24C12.2 30.5 17.5 35.8 24 35.8C30.2 35.8 35.2 31.1 35.7 25H24.5"
+            stroke="#F5F5F3"
+            stroke-width="2.8"
+            stroke-linecap="square"
+          />
+          <rect x="24" y="21.5" width="11.5" height="2.4" fill="#F5F5F3" />
+        </svg>
+        <span>Ghanovex</span>
+      </div>
+      <nav aria-label="Primary sections">
+        <button type="button" class="active" data-tab="library">Library</button>
+        <button type="button" data-tab="web">Web &amp; Games</button>
+        <button type="button" data-tab="opfs">OPFS Vault</button>
+      </nav>
+      <button type="button" class="btn-primary" id="header-pip-btn">
+        Device PiP
+      </button>
+    </header>
+
+    <main>
+      <!-- LIBRARY TAB -->
+      <section id="tab-library" class="grid-layout">
+        <aside class="sidebar-col">
+          <div class="panel panel-pad" style="padding: 12px; flex-shrink: 0">
+            <div class="between" style="margin-bottom: 8px">
+              <h2 style="font-size: 13px">Device Media Bridge</h2>
+              <span class="muted" id="source-label">Ready</span>
+            </div>
+            <div class="row" style="margin-bottom: 8px">
+              <button
+                type="button"
+                class="btn-primary"
+                style="flex: 1; min-height: 36px; padding: 7px 10px"
+                id="btn-pc-folder"
+              >
+                Add Folder
+              </button>
+              <button
+                type="button"
+                class="btn-outline"
+                style="flex: 1; min-height: 36px; padding: 7px 10px"
+                id="btn-dir-pick"
+              >
+                Add Files
+              </button>
+            </div>
+            <div class="row">
+              <select
+                id="mobile-cat"
+                aria-label="Mobile gallery scope"
+                style="flex: 1; min-height: 34px; padding: 6px 8px; font-size: 12px"
+              >
+                <option value="image/*,video/*">Photos &amp; Videos</option>
+                <option value="image/*">Photos &amp; Camera Roll</option>
+                <option value="video/*">Videos &amp; Clips</option>
+                <option
+                  value=".pdf,.doc,.docx,.txt,.md,.csv,.json,.xml,.rtf,.html"
+                >
+                  Documents &amp; PDFs
+                </option>
+                <option value="*/*">All Device Files</option>
+              </select>
+              <button
+                type="button"
+                class="btn-outline"
+                style="min-height: 34px; padding: 6px 10px"
+                id="btn-mobile-open"
+              >
+                Open
+              </button>
+            </div>
+            <input type="file" id="input-mobile" multiple class="hidden" />
+            <input
+              type="file"
+              id="input-dir"
+              multiple
+              webkitdirectory
+              directory
+              class="hidden"
+            />
+          </div>
+
+          <!-- TELEGRAM-STYLE COLLAGED MEDIA ORGANIZER -->
+          <div class="panel collage-panel" id="collage-panel">
+            <div
+              class="panel-pad"
+              style="border-bottom: 1px solid #1c1c1c; padding: 11px 12px; flex-shrink: 0"
+            >
+              <div class="between" style="margin-bottom: 8px">
+                <div class="row">
+                  <h2 style="font-size: 13px">Media Collage</h2>
+                  <span class="mono muted" id="collage-count">0 items</span>
+                  <span
+                    id="collage-locked-badge"
+                    class="mono hidden"
+                    style="font-size: 10px; padding: 2px 6px; border-radius: 5px; border: 1px solid rgba(245,245,243,0.28); background: #141414; color: #f5f5f3"
+                  >PiP Locked</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn-outline"
+                  style="min-height: 30px; padding: 4px 9px; font-size: 11px"
+                  id="btn-collage-add-more"
+                >
+                  + Add More
+                </button>
+              </div>
+              <div
+                class="filter-tabs"
+                role="tablist"
+                aria-label="Filter collage by media type"
+              >
+                <button
+                  type="button"
+                  class="filter-tab active"
+                  data-filter="all"
+                >
+                  All
+                </button>
+                <button type="button" class="filter-tab" data-filter="image">
+                  Photos
+                </button>
+                <button type="button" class="filter-tab" data-filter="video">
+                  Videos
+                </button>
+                <button type="button" class="filter-tab" data-filter="document">
+                  Docs
+                </button>
+              </div>
+            </div>
+            <div id="collage-container" class="collage-scroll"></div>
+          </div>
+        </aside>
+
+        <!-- MEDIA STAGE WITH 3-SECOND AUTO-HIDING TOP BAR -->
+        <section class="panel stage-panel">
+          <div class="stage-shell" id="stage-shell">
+            <div class="stage-top-overlay" id="stage-top-overlay">
+              <div class="row">
+                <button type="button" class="btn-outline" id="btn-prev">
+                  Prev
+                </button>
+                <button type="button" class="btn-outline" id="btn-next">
+                  Next
+                </button>
+                <div class="pip-menu-wrap hidden" id="stage-filter-wrap">
+                  <button type="button" class="btn-outline" id="btn-stage-filter">Filter</button>
+                  <div class="pip-dropdown left hidden" id="stage-filter-menu"></div>
+                </div>
+                <span class="mono muted" id="stage-counter">1 / 1</span>
+              </div>
+              <div class="row">
+                <div class="pip-menu-wrap hidden" id="stage-add-wrap">
+                  <button type="button" class="btn-outline" id="btn-stage-add">+ Add</button>
+                  <div class="pip-dropdown right hidden" id="stage-add-menu"></div>
+                </div>
+                <button type="button" class="btn-outline" id="btn-stage-mute">
+                  Muted
+                </button>
+                <button type="button" class="btn-outline" id="btn-stage-auto">
+                  Auto-Switch
+                </button>
+                <button type="button" class="btn-outline" id="btn-save-opfs">
+                  Save OPFS
+                </button>
+                <button type="button" class="btn-primary" id="btn-stage-pip">
+                  Deploy Device PiP
+                </button>
+              </div>
+            </div>
+            <div id="stage-body" class="stage-body"></div>
+          </div>
+          <div
+            id="stage-footer"
+            class="panel-pad between mono muted"
+            style="border-top: 1px solid #1e1e1e; background: #0d0d0d; flex-wrap: wrap"
+          >
+            <span id="stage-meta">Ready · 300 MB LRU chunk ceiling</span>
+            <span id="pip-tier-label">OS Device PiP Ready</span>
+          </div>
+        </section>
+      </section>
+
+      <!-- REAL DEVICE WEB & GAMES TAB (ZERO BUILT-IN FAKE GAMES) -->
+      <section
+        id="tab-web"
+        class="hidden"
+        style="display: flex; flex-direction: column; gap: 18px"
+      >
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 16px;
+          "
+        >
+          <!-- Real Live Websites Launcher -->
+          <div class="panel panel-pad">
+            <h2 style="font-size: 17px; margin-bottom: 6px">
+              Real Website Launcher
+            </h2>
+            <p class="muted" style="margin-bottom: 14px">
+              Open any real website in Device PiP, or launch in a dedicated
+              window when a site blocks iframe embedding.
+            </p>
+            <form
+              id="web-form"
+              style="display: flex; flex-direction: column; gap: 10px"
+            >
+              <input
+                type="text"
+                id="web-url-input"
+                placeholder="https://en.m.wikipedia.org  or  https://chess.com"
+                required
+              />
+              <div class="row">
+                <select id="web-orient-select" style="flex: 1">
+                  <option value="auto">Auto Orientation</option>
+                  <option value="portrait">Portrait PiP</option>
+                  <option value="landscape">Landscape PiP</option>
+                </select>
+                <button type="submit" class="btn-primary">
+                  Open in PiP
+                </button>
+                <button
+                  type="button"
+                  class="btn-outline"
+                  id="btn-save-site"
+                >
+                  Pin Site
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Real Device Games Bridge -->
+          <div class="panel panel-pad">
+            <h2 style="font-size: 17px; margin-bottom: 6px">
+              Real Device Games Bridge
+            </h2>
+            <p class="muted" style="margin-bottom: 14px">
+              Float any running game/app window on your device at 60fps into OS
+              PiP, load local HTML5 game files from storage, or pin installed
+              game deep-links.
+            </p>
+            <div class="row" style="margin-bottom: 12px">
+              <button
+                type="button"
+                class="btn-primary"
+                style="flex: 1"
+                id="btn-capture-game"
+              >
+                Capture Running Game / App
+              </button>
+              <button
+                type="button"
+                class="btn-outline"
+                style="flex: 1"
+                id="btn-load-local-game"
+              >
+                Load Local Game File
+              </button>
+              <input
+                type="file"
+                id="input-local-game"
+                accept=".html,.htm"
+                class="hidden"
+              />
+            </div>
+            <div class="divider"></div>
+            <form
+              id="game-link-form"
+              style="display: flex; flex-direction: column; gap: 8px"
+            >
+              <input
+                type="text"
+                id="game-title-input"
+                placeholder="Installed Game Name (e.g. Counter-Strike 2, Roblox)"
+                required
+              />
+              <div class="row">
+                <input
+                  type="text"
+                  id="game-uri-input"
+                  placeholder="steam://rungameid/730 · roblox:// · minecraft:// · https://..."
+                  style="flex: 1"
+                  required
+                />
+                <button type="submit" class="btn-outline">Pin Game</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- User's Real Saved Websites & Device Games Deck -->
+        <div class="panel panel-pad">
+          <div class="between" style="margin-bottom: 14px">
+            <h3 style="font-size: 15px">Your Device Shortcuts</h3>
+            <span class="mono muted" id="shortcuts-count">0 saved</span>
+          </div>
+          <div id="shortcuts-deck" class="deck-grid"></div>
+        </div>
+      </section>
+
+      <!-- OPFS VAULT TAB -->
+      <section
+        id="tab-opfs"
+        class="hidden"
+        style="display: flex; flex-direction: column; gap: 16px"
+      >
+        <div class="panel panel-pad between" style="flex-wrap: wrap">
+          <div>
+            <h2 style="font-size: 18px">
+              Origin Private File System (OPFS) Vault
+            </h2>
+            <p class="muted" id="opfs-status" style="margin-top: 4px">
+              Checking browser OPFS support...
+            </p>
+          </div>
+          <div class="row">
+            <button type="button" class="btn-primary" id="btn-opfs-import">
+              Import Files to OPFS
+            </button>
+            <button type="button" class="btn-outline" id="btn-opfs-clear">
+              Clear Vault
+            </button>
+            <input type="file" id="input-opfs" multiple class="hidden" />
+          </div>
+        </div>
+        <div class="panel" id="opfs-list"></div>
+      </section>
+    </main>
+
+    <!-- MOBILE BOTTOM LINE APP SWITCHER BAR -->
+    <div id="mobile-app-dock" aria-label="Mobile app switcher bar"></div>
+
+    <!-- CENTERED UPLOAD PROGRESS POPUP MODAL -->
+    <div id="upload-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Upload progress">
+      <div class="modal-card">
+        <div class="between" style="margin-bottom: 10px">
+          <h3 id="upload-modal-title" style="font-size: 14px">Importing media...</h3>
+          <span class="mono" id="upload-modal-pct" style="font-size: 16px; font-weight: 600">0%</span>
+        </div>
+        <div class="muted" id="upload-modal-phase">Indexing into Telegram collage...</div>
+        <div class="progress-track">
+          <div id="upload-modal-bar" class="progress-bar"></div>
+        </div>
+        <div class="between mono muted" style="font-size: 11px; margin-bottom: 14px">
+          <span id="upload-modal-files">0 / 0 files</span>
+          <span id="upload-modal-bytes">0 B / 0 B</span>
+        </div>
+        <div style="display: flex; justify-content: flex-end">
+          <button type="button" class="btn-outline" id="btn-upload-cancel">Cancel Import</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADVANCED RUNNING APP / GAME CAPTURE SOURCE PICKER MODAL -->
+    <div id="capture-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Choose capture source">
+      <div class="modal-card">
+        <div class="between" style="margin-bottom: 12px">
+          <h3 style="font-size: 15px">Choose Running App or Game Source</h3>
+          <button type="button" class="btn-outline" style="min-height: 32px; padding: 4px 10px" id="btn-capture-close">Close</button>
+        </div>
+        <button type="button" class="capture-opt" data-surface="window">
+          <strong style="font-size: 13px">Specific Open App / Game Window</strong>
+          <span class="muted">Targets running apps &amp; games directly (excludes entire screen) at 60fps.</span>
+        </button>
+        <button type="button" class="capture-opt" data-surface="browser">
+          <strong style="font-size: 13px">Specific Open Browser Tab + Audio</strong>
+          <span class="muted">Capture any open YouTube, Facebook, or web game tab with live audio.</span>
+        </button>
+        <button type="button" class="capture-opt" data-surface="monitor">
+          <strong style="font-size: 13px">Entire Screen / Fullscreen Game</strong>
+          <span class="muted">Best for exclusive fullscreen PC games or tablet screen capture.</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TIER 3 FRAMELESS OVERLAY PIP (FALLBACK) -->
+    <div
+      id="pip-window"
+      role="region"
+      aria-label="Frameless Picture-in-Picture"
+    >
+      <div id="pip-content"></div>
+      <div class="pip-controls" id="pip-controls"></div>
+      <div class="pip-progress">
+        <div class="pip-progress-fill" id="pip-progress-fill"></div>
+      </div>
+      <div class="pip-corner nw" data-corner="nw"></div>
+      <div class="pip-corner ne" data-corner="ne"></div>
+      <div class="pip-corner sw" data-corner="sw"></div>
+      <div class="pip-corner se" data-corner="se"></div>
+    </div>
+
+    <!-- MINIMIZED FLOATING GHANOVEX CIRCLE -->
+    <button
+      type="button"
+      id="pip-circle"
+      aria-label="Restore Ghanovex Picture-in-Picture"
+      title="Tap to unmute and restore"
+    >
+      <svg
+        width="30"
+        height="30"
+        viewBox="0 0 48 48"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle
+          cx="24"
+          cy="24"
+          r="22"
+          stroke="#F5F5F3"
+          stroke-opacity="0.28"
+          stroke-width="1.5"
+        />
+        <path
+          d="M32.5 16.5C30.4 13.8 27.4 12.2 24 12.2C17.5 12.2 12.2 17.5 12.2 24C12.2 30.5 17.5 35.8 24 35.8C30.2 35.8 35.2 31.1 35.7 25H24.5"
+          stroke="#F5F5F3"
+          stroke-width="2.6"
+          stroke-linecap="square"
+        />
+        <rect x="24" y="21.5" width="11.5" height="2.4" fill="#F5F5F3" />
+        <circle cx="24" cy="24" r="2.2" fill="#FFFFFF" />
+      </svg>
+    </button>
+
+    <script>
+      (() => {
+        const MAX_CAP = 300 * 1024 * 1024;
+        const CHUNK_SIZE = 4 * 1024 * 1024;
+        const AUTO_HIDE_MS = 3000;
+        const IMAGE_MS = 3000;
+        const LONG_PRESS_MS = 320;
+        const DOUBLE_TAP_MS = 260;
+        const SHORTCUTS_KEY = "ghanovex_real_shortcuts_v2";
+        const $ = (id) => document.getElementById(id);
+
+        // ==================== 3-SECOND AUTO-HIDE CONTROLLER ====================
+        function attachAutoHide(el, revealZoneEl) {
+          let timer = 0;
+          let pinned = false;
+          const show = () => {
+            el.classList.remove("auto-hidden");
+            clearTimeout(timer);
+            if (!pinned) {
+              timer = setTimeout(() => {
+                if (!pinned) el.classList.add("auto-hidden");
+              }, AUTO_HIDE_MS);
+            }
+          };
+          el.addEventListener("pointerenter", () => {
+            pinned = true;
+            show();
+          });
+          el.addEventListener("pointerleave", () => {
+            pinned = false;
+            show();
+          });
+          el.addEventListener("focusin", () => {
+            pinned = true;
+            show();
+          });
+          el.addEventListener("focusout", () => {
+            pinned = false;
+            show();
+          });
+          if (revealZoneEl) {
+            revealZoneEl.addEventListener("pointerenter", show);
+            revealZoneEl.addEventListener("click", show);
+          }
+          show();
+          return { show };
+        }
+
+        const headerAuto = attachAutoHide($("main-header"), $("top-reveal-zone"));
+        const stageAuto = attachAutoHide($("stage-top-overlay"));
+        const pipCtrlAuto = attachAutoHide($("pip-controls"));
+
+        window.addEventListener(
+          "pointermove",
+          (e) => {
+            if (e.clientY <= 64) headerAuto.show();
+          },
+          { passive: true },
+        );
+        $("stage-shell").addEventListener("pointermove", () => stageAuto.show(), {
+          passive: true,
+        });
+        $("stage-shell").addEventListener("pointerdown", () => stageAuto.show(), {
+          passive: true,
+        });
+        $("pip-window").addEventListener("pointermove", () => pipCtrlAuto.show(), {
+          passive: true,
+        });
+
+        // ==================== LRU 300MB CHUNK STREAM MANAGER ====================
+        class ChunkStreamManager {
+          constructor(file) {
+            this.file = file;
+            this.cache = new Map();
+            this.cachedBytes = 0;
+            this.tick = 0;
+            this.activeChunk = 0;
+          }
+          get totalChunks() {
+            return Math.max(1, Math.ceil((this.file?.size || 0) / CHUNK_SIZE));
+          }
+          async prefetch(idx) {
+            if (!this.file) return;
+            for (
+              let i = idx;
+              i <= Math.min(this.totalChunks - 1, idx + 1);
+              i++
+            ) {
+              if (this.cache.has(i)) {
+                this.cache.get(i).t = ++this.tick;
+                continue;
+              }
+              const buf = await this.file
+                .slice(
+                  i * CHUNK_SIZE,
+                  Math.min(this.file.size, (i + 1) * CHUNK_SIZE),
+                )
+                .arrayBuffer();
+              while (
+                this.cachedBytes + buf.byteLength > MAX_CAP &&
+                this.cache.size > 0
+              ) {
+                let oldestK = null,
+                  oldestT = Infinity;
+                for (const [k, v] of this.cache) {
+                  if (v.t < oldestT) {
+                    oldestT = v.t;
+                    oldestK = k;
+                  }
+                }
+                if (oldestK === null) break;
+                this.cachedBytes -= this.cache.get(oldestK).buf.byteLength;
+                this.cache.delete(oldestK);
+              }
+              this.cache.set(i, { buf, t: ++this.tick });
+              this.cachedBytes += buf.byteLength;
+            }
+            this.activeChunk = idx;
+          }
+          clear() {
+            this.cache.clear();
+            this.cachedBytes = 0;
+          }
+        }
+
+        const fmtBytes = (b) => {
+          if (!b || b <= 0) return "0 B";
+          const u = ["B", "KB", "MB", "GB", "TB"];
+          const e = Math.min(
+            Math.floor(Math.log(b) / Math.log(1024)),
+            u.length - 1,
+          );
+          return (b / Math.pow(1024, e)).toFixed(e === 0 ? 0 : 1) + " " + u[e];
+        };
+        const fmtDur = (s) => {
+          if (!s || !Number.isFinite(s)) return "0:00";
+          const t = Math.floor(s);
+          const m = Math.floor(t / 60);
+          const sec = t % 60;
+          return m + ":" + String(sec).padStart(2, "0");
+        };
+        const detectKind = (name, mime = "") => {
+          const ext = (name.split(".").pop() || "").toLowerCase();
+          if (ext === "pdf" || mime === "application/pdf") return "pdf";
+          if (
+            [
+              "png",
+              "jpg",
+              "jpeg",
+              "webp",
+              "gif",
+              "avif",
+              "svg",
+              "bmp",
+              "ico",
+              "heic",
+              "tiff",
+            ].includes(ext) ||
+            mime.startsWith("image/")
+          )
+            return "image";
+          if (
+            [
+              "mp4",
+              "webm",
+              "mov",
+              "mkv",
+              "ogv",
+              "m4v",
+              "avi",
+              "ts",
+              "3gp",
+            ].includes(ext) ||
+            mime.startsWith("video/")
+          )
+            return "video";
+          if (
+            ["mp3", "wav", "flac", "ogg", "m4a", "aac", "opus"].includes(ext) ||
+            mime.startsWith("audio/")
+          )
+            return "audio";
+          if (ext === "html" || ext === "htm") return "game";
+          return "document";
+        };
+
+        const ALLOWED_PROTO =
+          /^(steam|epicgames|roblox|roblox-player|minecraft|xbox|battlenet|riotclient|gog|discord|intent|market|itms-apps|playgames):/i;
+        const sanitizeUrl = (raw) => {
+          const t = (raw || "").trim();
+          if (!t || /^(javascript|data|vbscript|file|blob):/i.test(t))
+            return null;
+          const c = /^https?:\/\//i.test(t) ? t : "https://" + t;
+          try {
+            const u = new URL(c);
+            return u.protocol === "http:" || u.protocol === "https:"
+              ? u.toString()
+              : null;
+          } catch {
+            return null;
+          }
+        };
+
+        // Extract keyframe poster + duration for uploaded videos so Telegram Collage never shows plain filenames
+        const extractVisualMeta = (kind, url) =>
+          new Promise((resolve) => {
+            if (!url) return resolve({});
+            if (kind === "image") {
+              const i = new Image();
+              i.onload = () =>
+                resolve({
+                  width: i.naturalWidth || 1280,
+                  height: i.naturalHeight || 720,
+                });
+              i.onerror = () => resolve({});
+              i.src = url;
+              return;
+            }
+            if (kind === "video") {
+              const v = document.createElement("video");
+              v.muted = true;
+              v.playsInline = true;
+              v.preload = "metadata";
+              let doneFlag = false;
+              const done = (m) => {
+                if (doneFlag) return;
+                doneFlag = true;
+                v.pause();
+                v.removeAttribute("src");
+                v.load();
+                resolve(m);
+              };
+              const t = setTimeout(() => done({}), 3500);
+              v.onloadedmetadata = () => {
+                try {
+                  v.currentTime =
+                    Number.isFinite(v.duration) && v.duration > 1 ? 0.5 : 0;
+                } catch {
+                  clearTimeout(t);
+                  done({
+                    width: v.videoWidth || 1280,
+                    height: v.videoHeight || 720,
+                    duration: v.duration || 0,
+                  });
+                }
+              };
+              v.onseeked = () => {
+                clearTimeout(t);
+                const w = v.videoWidth || 1280,
+                  h = v.videoHeight || 720;
+                const sc = Math.min(1, 420 / Math.max(w, h));
+                const c = document.createElement("canvas");
+                c.width = Math.max(160, Math.round(w * sc));
+                c.height = Math.max(90, Math.round(h * sc));
+                const g = c.getContext("2d");
+                let posterUrl;
+                if (g) {
+                  g.drawImage(v, 0, 0, c.width, c.height);
+                  try {
+                    posterUrl = c.toDataURL("image/jpeg", 0.8);
+                  } catch {}
+                }
+                done({
+                  posterUrl,
+                  width: w,
+                  height: h,
+                  duration: Number.isFinite(v.duration) ? v.duration : 0,
+                });
+              };
+              v.onerror = () => {
+                clearTimeout(t);
+                done({});
+              };
+              v.src = url;
+              return;
+            }
+            resolve({});
+          });
+
+        // ==================== TELEGRAM MOSAIC COLLAGE ENGINE ====================
+        function getTelegramTemplate(count, firstWide) {
+          switch (count) {
+            case 1:
+              return {
+                cols: 1,
+                slots: [{ c: "1/2", r: "1/2", tl: 1, tr: 1, bl: 1, br: 1 }],
+              };
+            case 2:
+              return firstWide
+                ? {
+                    cols: 1,
+                    slots: [
+                      { c: "1/2", r: "1/2", tl: 1, tr: 1 },
+                      { c: "1/2", r: "2/3", bl: 1, br: 1 },
+                    ],
+                  }
+                : {
+                    cols: 2,
+                    slots: [
+                      { c: "1/2", r: "1/2", tl: 1, bl: 1 },
+                      { c: "2/3", r: "1/2", tr: 1, br: 1 },
+                    ],
+                  };
+            case 3:
+              return firstWide
+                ? {
+                    cols: 2,
+                    slots: [
+                      { c: "1/3", r: "1/2", tl: 1, tr: 1 },
+                      { c: "1/2", r: "2/3", bl: 1 },
+                      { c: "2/3", r: "2/3", br: 1 },
+                    ],
+                  }
+                : {
+                    cols: 5,
+                    slots: [
+                      { c: "1/4", r: "1/3", tl: 1, bl: 1 },
+                      { c: "4/6", r: "1/2", tr: 1 },
+                      { c: "4/6", r: "2/3", br: 1 },
+                    ],
+                  };
+            case 4:
+              return firstWide
+                ? {
+                    cols: 3,
+                    slots: [
+                      { c: "1/4", r: "1/2", tl: 1, tr: 1 },
+                      { c: "1/2", r: "2/3", bl: 1 },
+                      { c: "2/3", r: "2/3" },
+                      { c: "3/4", r: "2/3", br: 1 },
+                    ],
+                  }
+                : {
+                    cols: 2,
+                    slots: [
+                      { c: "1/2", r: "1/2", tl: 1 },
+                      { c: "2/3", r: "1/2", tr: 1 },
+                      { c: "1/2", r: "2/3", bl: 1 },
+                      { c: "2/3", r: "2/3", br: 1 },
+                    ],
+                  };
+            case 5:
+              return {
+                cols: 6,
+                slots: [
+                  { c: "1/4", r: "1/2", tl: 1 },
+                  { c: "4/7", r: "1/2", tr: 1 },
+                  { c: "1/3", r: "2/3", bl: 1 },
+                  { c: "3/5", r: "2/3" },
+                  { c: "5/7", r: "2/3", br: 1 },
+                ],
+              };
+            case 6:
+              return {
+                cols: 3,
+                slots: [
+                  { c: "1/2", r: "1/2", tl: 1 },
+                  { c: "2/3", r: "1/2" },
+                  { c: "3/4", r: "1/2", tr: 1 },
+                  { c: "1/2", r: "2/3", bl: 1 },
+                  { c: "2/3", r: "2/3" },
+                  { c: "3/4", r: "2/3", br: 1 },
+                ],
+              };
+            case 7:
+              return {
+                cols: 6,
+                slots: [
+                  { c: "1/4", r: "1/2", tl: 1 },
+                  { c: "4/7", r: "1/2", tr: 1 },
+                  { c: "1/3", r: "2/3" },
+                  { c: "3/5", r: "2/3" },
+                  { c: "5/7", r: "2/3" },
+                  { c: "1/4", r: "3/4", bl: 1 },
+                  { c: "4/7", r: "3/4", br: 1 },
+                ],
+              };
+            case 8:
+              return {
+                cols: 6,
+                slots: [
+                  { c: "1/4", r: "1/2", tl: 1 },
+                  { c: "4/7", r: "1/2", tr: 1 },
+                  { c: "1/3", r: "2/3" },
+                  { c: "3/5", r: "2/3" },
+                  { c: "5/7", r: "2/3" },
+                  { c: "1/3", r: "3/4", bl: 1 },
+                  { c: "3/5", r: "3/4" },
+                  { c: "5/7", r: "3/4", br: 1 },
+                ],
+              };
+            case 9:
+              return {
+                cols: 3,
+                slots: [
+                  { c: "1/2", r: "1/2", tl: 1 },
+                  { c: "2/3", r: "1/2" },
+                  { c: "3/4", r: "1/2", tr: 1 },
+                  { c: "1/2", r: "2/3" },
+                  { c: "2/3", r: "2/3" },
+                  { c: "3/4", r: "2/3" },
+                  { c: "1/2", r: "3/4", bl: 1 },
+                  { c: "2/3", r: "3/4" },
+                  { c: "3/4", r: "3/4", br: 1 },
+                ],
+              };
+            default:
+              return {
+                cols: 6,
+                slots: [
+                  { c: "1/4", r: "1/2", tl: 1 },
+                  { c: "4/7", r: "1/2", tr: 1 },
+                  { c: "1/3", r: "2/3" },
+                  { c: "3/5", r: "2/3" },
+                  { c: "5/7", r: "2/3" },
+                  { c: "1/3", r: "3/4" },
+                  { c: "3/5", r: "3/4" },
+                  { c: "5/7", r: "3/4" },
+                  { c: "1/4", r: "4/5", bl: 1 },
+                  { c: "4/7", r: "4/5", br: 1 },
+                ],
+              };
+          }
+        }
+
+        // ==================== 3-TIER OS DEVICE PIP ENGINE ====================
+        // Tier 1: Document PiP (PC Chromium)
+        // Tier 2: Persistent Hardware Video PiP + Canvas Stream + Blob Web Worker 30fps background clock + MediaSession API (Mobile & PC)
+        // Tier 3: Frameless Overlay Fallback
+        const pipEngine = {
+          tier: "idle",
+          docWin: null,
+          docTimer: 0,
+          canvas: null,
+          ctx: null,
+          sinkVideo: null,
+          srcVideo: null,
+          srcImage: null,
+          worker: null,
+          workerUrl: null,
+          raf: 0,
+          audioCtx: null,
+          audioDest: null,
+          srcAudioNode: null,
+          wakeLock: null,
+          imgAt: 0,
+          docScroll: 0,
+          lastAt: 0,
+          paused: false,
+
+          isMobile: () =>
+            innerWidth < 768 ||
+            /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent),
+
+          setTier(t) {
+            this.tier = t;
+            const labels = {
+              "document-pip": "OS Document PiP Active",
+              "device-video-pip": "OS Device Hardware PiP Active",
+              "overlay-pip": "Overlay PiP Active",
+              idle: "OS Device PiP Ready",
+            };
+            $("pip-tier-label").textContent = labels[t] || t;
+            renderCollage();
+            renderStage();
+          },
+
+          syncMediaSession() {
+            if (!("mediaSession" in navigator)) return;
+            const it = state.items[state.index];
+            if (!it) return;
+            try {
+              const art = [];
+              const src = it.posterUrl || it.thumbUrl || (it.kind === "image" ? it.url : null);
+              if (src) art.push({ src, sizes: "512x512", type: "image/png" });
+              const pos = getFilterPosition();
+              navigator.mediaSession.metadata = new MediaMetadata({
+                title:
+                  it.kind.toUpperCase() +
+                  " · " +
+                  pos.position +
+                  " of " +
+                  pos.total,
+                artist: "Ghanovex Device PiP",
+                album: it.albumGroup || "Device Media",
+                artwork: art,
+              });
+              navigator.mediaSession.setActionHandler("previoustrack", () =>
+                stepItem(-1),
+              );
+              navigator.mediaSession.setActionHandler("nexttrack", () =>
+                stepItem(1),
+              );
+              navigator.mediaSession.setActionHandler("play", () => {
+                this.paused = false;
+                this.srcVideo?.play().catch(() => {});
+                this.docWin?.document
+                  .querySelector("video")
+                  ?.play()
+                  .catch(() => {});
+              });
+              navigator.mediaSession.setActionHandler("pause", () => {
+                this.paused = true;
+                this.srcVideo?.pause();
+                this.docWin?.document.querySelector("video")?.pause();
+              });
+            } catch {}
+          },
+
+          async open(forcedOrient) {
+            const it = state.items[state.index];
+            if (!it) return;
+            this.paused = false;
+            this.imgAt = performance.now();
+            this.docScroll = 0;
+
+            // Reuse already-open Document PiP cleanly (prevents duplicate/broken PiP after Capture)
+            if (this.docWin && !this.docWin.closed) {
+              this.setTier("document-pip");
+              this.renderDocWin(true);
+              this.syncMediaSession();
+              state.pipActive = false;
+              renderAll();
+              return;
+            }
+
+            // Tier 1: Document PiP on Desktop Chromium
+            if (
+              !this.isMobile() &&
+              window.documentPictureInPicture?.requestWindow
+            ) {
+              try {
+                const isPort =
+                  forcedOrient === "portrait" || it.orient === "portrait";
+                const win =
+                  await window.documentPictureInPicture.requestWindow({
+                    width: isPort ? 400 : 680,
+                    height: isPort ? 660 : 420,
+                  });
+                this.docWin = win;
+                this.docOpenMenu = null;
+                this.docRenderedId = null;
+                this.setupDocPipWindow(win);
+                this.setTier("document-pip");
+                this.syncMediaSession();
+                this.acquireWakeLock();
+                state.pipActive = false;
+                renderAll();
+                return;
+              } catch {}
+            }
+
+            // Tier 2: Persistent Hardware Video PiP + Canvas Compositor (Mobile Android/iOS + Desktop)
+            if (
+              document.pictureInPictureEnabled ||
+              typeof document.createElement("video")
+                .webkitSupportsPresentationMode === "function"
+            ) {
+              try {
+                const ok = await this.openCompositorPip();
+                if (ok) {
+                  this.setTier("device-video-pip");
+                  this.syncMediaSession();
+                  this.acquireWakeLock();
+                  state.pipActive = false;
+                  renderAll();
+                  return;
+                }
+              } catch {}
+            }
+
+            // Tier 3: Frameless In-App Overlay PiP Fallback
+            this.setTier("overlay-pip");
+            this.syncMediaSession();
+            state.rect = defaultRectFor(it, forcedOrient);
+            state.pipActive = true;
+            state.pipHidden = false;
+            renderAll();
+          },
+
+          setupDocPipWindow(win) {
+            const d = win.document;
+            d.title = "Ghanovex Device PiP";
+            const st = d.createElement("style");
+            st.textContent =
+              '*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden;background:#0a0a0a;color:#f5f5f3;font-family:"Plus Jakarta Sans",system-ui,sans-serif;user-select:none}#st{width:100%;height:100%;display:flex;align-items:center;justify-content:center}#st img,#st video{width:100%;height:100%;object-fit:contain}#st iframe{width:100%;height:100%;border:0}#st .dv{width:100%;height:100%;overflow-y:auto;padding:54px 20px 20px;white-space:pre-wrap;font-size:13px;line-height:1.65;color:#e2e2dc}#tb{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;background:linear-gradient(180deg,rgba(10,10,10,.92),transparent);transition:opacity 220ms ease,transform 220ms ease}#tb.hide{opacity:0;transform:translateY(-12px);pointer-events:none}.g{display:flex;align-items:center;gap:6px}.b{height:32px;padding:0 10px;border-radius:8px;border:1px solid rgba(245,245,243,.18);background:rgba(17,17,17,.86);color:#f5f5f3;font-size:12px;cursor:pointer;white-space:nowrap}.b.on{background:#f5f5f3;color:#0a0a0a;font-weight:600}.mw{position:relative}.dd{position:absolute;top:calc(100% + 6px);background:rgba(14,14,14,.97);border:1px solid rgba(245,245,243,.22);border-radius:10px;padding:6px;box-shadow:0 16px 38px rgba(0,0,0,.92);display:none;flex-direction:column;gap:4px;z-index:80}.dd.open{display:flex}.dd-l{left:0;min-width:168px}.dd-r{right:0;min-width:248px;padding:8px;gap:6px}.opt{width:100%;display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:7px;border:0;background:transparent;color:#e2e2dc;font-size:12px;cursor:pointer;text-align:left}.opt:hover{background:rgba(255,255,255,.08)}.opt.on{background:#f5f5f3;color:#0a0a0a;font-weight:600}.row{display:flex;gap:6px;align-items:center}.sel{flex:1;min-width:0;height:32px;background:#0a0a0a;color:#f5f5f3;border:1px solid rgba(245,245,243,.2);border-radius:7px;padding:0 8px;font-size:11px}';
+            d.head.appendChild(st);
+            d.body.innerHTML =
+              '<div id="st"></div><div id="tb"><div class="g"><button class="b" id="p">Prev</button><button class="b" id="n">Next</button><div class="mw"><button class="b" id="f">Filter ▾</button><div class="dd dd-l" id="fm"></div></div><span id="c" style="font-size:11px;color:#9c9c95;font-family:monospace"></span></div><div class="g"><div class="mw"><button class="b" id="ad">+ Add ▾</button><div class="dd dd-r" id="am"><div class="row"><button class="b on" id="af" style="flex:1">Add Folder</button><button class="b" id="al" style="flex:1">Add Files</button></div><div class="row"><select class="sel" id="as"><option value="image/*,video/*">Photos &amp; Videos</option><option value="image/*">Photos &amp; Camera Roll</option><option value="video/*">Videos &amp; Clips</option><option value=".pdf,.doc,.docx,.txt,.md,.csv,.json,.xml,.rtf,.html">Documents &amp; PDFs</option><option value="*/*">All Device Files</option></select><button class="b" id="ao">Open</button></div><button class="b" id="ac" style="width:100%">Capture Running Game / App</button></div></div><button class="b" id="m">Muted</button><button class="b" id="a">Auto</button><button class="b" id="x">Return</button></div></div>';
+            const tb = d.getElementById("tb");
+            const reveal = () => {
+              tb.classList.remove("hide");
+              clearTimeout(this.docTimer);
+              if (!this.docOpenMenu) {
+                this.docTimer = setTimeout(() => {
+                  if (!this.docOpenMenu) tb.classList.add("hide");
+                }, AUTO_HIDE_MS);
+              }
+            };
+            const setMenu = (next) => {
+              this.docOpenMenu = next;
+              d.getElementById("fm")?.classList.toggle("open", next === "filter");
+              d.getElementById("am")?.classList.toggle("open", next === "add");
+              reveal();
+            };
+            d.addEventListener("pointermove", reveal, { passive: true });
+            d.addEventListener("pointerdown", (e) => {
+              reveal();
+              if (this.docOpenMenu && !e.target?.closest?.(".mw")) setMenu(null);
+            });
+            let sx = 0,
+              sy = 0;
+            d.addEventListener("pointerdown", (e) => {
+              sx = e.clientX;
+              sy = e.clientY;
+            });
+            d.addEventListener("pointerup", (e) => {
+              if (this.docOpenMenu) return;
+              const dx = e.clientX - sx,
+                dy = e.clientY - sy;
+              if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4)
+                stepItem(dx < 0 ? 1 : -1);
+            });
+            d.addEventListener("keydown", (e) => {
+              reveal();
+              if (e.key === "Escape") setMenu(null);
+              if (e.key === "ArrowRight") stepItem(1);
+              if (e.key === "ArrowLeft") stepItem(-1);
+            });
+            d.getElementById("p").onclick = () => { setMenu(null); stepItem(-1); };
+            d.getElementById("n").onclick = () => { setMenu(null); stepItem(1); };
+            d.getElementById("f").onclick = (e) => {
+              e.stopPropagation();
+              setMenu(this.docOpenMenu === "filter" ? null : "filter");
+            };
+            d.getElementById("ad").onclick = (e) => {
+              e.stopPropagation();
+              setMenu(this.docOpenMenu === "add" ? null : "add");
+            };
+            d.getElementById("af").onclick = () => { setMenu(null); $("btn-pc-folder").click(); };
+            d.getElementById("al").onclick = () => { setMenu(null); $("btn-dir-pick").click(); };
+            d.getElementById("ao").onclick = () => {
+              const sc = d.getElementById("as")?.value || "image/*,video/*";
+              setMenu(null);
+              $("mobile-cat").value = sc;
+              $("btn-mobile-open").click();
+            };
+            d.getElementById("ac").onclick = () => { setMenu(null); $("btn-capture-game").click(); };
+            d.getElementById("m").onclick = () => {
+              setMenu(null);
+              state.muted = !state.muted;
+              this.sync(false);
+              renderAll();
+            };
+            d.getElementById("a").onclick = () => {
+              setMenu(null);
+              state.autoSwitch = !state.autoSwitch;
+              this.sync(false);
+              renderAll();
+            };
+            d.getElementById("x").onclick = () => this.close();
+            win.addEventListener("pagehide", () => {
+              this.docWin = null;
+              this.docRenderedId = null;
+              this.docOpenMenu = null;
+              if (this.tier === "document-pip") {
+                this.setTier("idle");
+              }
+            });
+            this.renderDocWin(true);
+            reveal();
+          },
+
+          renderDocWin(forceStage = false) {
+            if (!this.docWin || this.docWin.closed) return;
+            const d = this.docWin.document;
+            const st = d.getElementById("st");
+            const it = state.items[state.index];
+            const pos = getFilterPosition();
+            d.getElementById("c").textContent = pos.position + "/" + pos.total;
+            const fb = d.getElementById("f");
+            if (fb) {
+              fb.textContent = getPipFilterLabel() + " ▾";
+              fb.classList.toggle("on", state.pipFilter !== "all");
+            }
+            const fm = d.getElementById("fm");
+            if (fm) {
+              fm.innerHTML = "";
+              PIP_FILTER_OPTIONS.forEach((opt) => {
+                const b = d.createElement("button");
+                b.type = "button";
+                b.className = "opt" + (state.pipFilter === opt.value ? " on" : "");
+                b.innerHTML =
+                  "<span>" + opt.label + '</span><span style="opacity:.7;font-family:monospace;font-size:11px">' + countPipFilter(opt.value) + "</span>";
+                b.onclick = (e) => {
+                  e.stopPropagation();
+                  selectPipFilter(opt.value);
+                  this.docOpenMenu = null;
+                  fm.classList.remove("open");
+                };
+                fm.append(b);
+              });
+            }
+            const m = d.getElementById("m");
+            m.textContent = state.muted ? "Muted" : "Sound";
+            m.classList.toggle("on", !state.muted);
+            d.getElementById("a").classList.toggle("on", state.autoSwitch);
+
+            if (!it) {
+              st.innerHTML = "";
+              this.docRenderedId = null;
+              return;
+            }
+            // Preserve active live video / stream node if only muted/filter UI changed
+            if (!forceStage && this.docRenderedId === it.id) {
+              const existingVid = st.querySelector("video");
+              if (existingVid) existingVid.muted = state.muted;
+              return;
+            }
+            this.docRenderedId = it.id;
+            st.innerHTML = "";
+            if (it.kind === "image") {
+              const img = d.createElement("img");
+              img.src = ensureActiveStageUrl(it) || it.thumbUrl || "";
+              st.append(img);
+            } else if (it.kind === "stream" && it.mediaStream) {
+              const v = d.createElement("video");
+              v.srcObject = it.mediaStream;
+              v.muted = state.muted;
+              v.autoplay = true;
+              v.playsInline = true;
+              v.controls = true;
+              st.append(v);
+              v.play().catch(() => {});
+            } else if (it.kind === "video") {
+              const v = d.createElement("video");
+              v.src = ensureActiveStageUrl(it) || "";
+              v.muted = state.muted;
+              v.autoplay = true;
+              v.playsInline = true;
+              v.controls = true;
+              v.onended = () => {
+                if (state.autoSwitch) stepItem(1);
+              };
+              st.append(v);
+              v.play().catch(() => {});
+            } else if (it.kind === "web" || it.kind === "game") {
+              const f = d.createElement("iframe");
+              const targetSrc = it.webUrl || ensureActiveStageUrl(it) || "";
+              const isBridged = targetSrc.includes("/api/web-bridge");
+              f.sandbox = isBridged
+                ? "allow-scripts allow-forms allow-popups allow-presentation"
+                : "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-presentation";
+              f.referrerPolicy = "no-referrer";
+              f.src = targetSrc;
+              st.append(f);
+            } else if (it.kind === "pdf") {
+              const f = d.createElement("iframe");
+              f.src = (ensureActiveStageUrl(it) || "") + "#toolbar=0&navpanes=0";
+              st.append(f);
+            } else {
+              const dv = d.createElement("div");
+              dv.className = "dv";
+              dv.textContent = it.text || it.name;
+              st.append(dv);
+            }
+          },
+
+          async openCompositorPip() {
+            if (!this.canvas) {
+              this.canvas = document.createElement("canvas");
+              this.canvas.width = this.isMobile() ? 720 : 1280;
+              this.canvas.height = this.isMobile() ? 1080 : 720;
+              this.ctx = this.canvas.getContext("2d", { alpha: false });
+            }
+            if (!this.srcVideo) {
+              this.srcVideo = document.createElement("video");
+              this.srcVideo.playsInline = true;
+              this.srcVideo.style.display = "none";
+              document.body.appendChild(this.srcVideo);
+              this.srcVideo.onended = () => {
+                if (state.autoSwitch) stepItem(1);
+              };
+            }
+            if (!this.sinkVideo) {
+              this.sinkVideo = document.createElement("video");
+              this.sinkVideo.playsInline = true;
+              this.sinkVideo.muted = true;
+              this.sinkVideo.autoplay = true;
+              this.sinkVideo.style.cssText =
+                "position:fixed;bottom:0;right:0;width:2px;height:2px;opacity:.001;pointer-events:none";
+              document.body.appendChild(this.sinkVideo);
+              this.sinkVideo.addEventListener("leavepictureinpicture", () => {
+                if (this.tier === "device-video-pip") {
+                  this.stopLoop();
+                  this.setTier("idle");
+                  renderStage();
+                }
+              });
+            }
+            this.loadCompositorSource(true);
+            this.drawFrame(performance.now());
+            const stream = this.canvas.captureStream(30);
+            try {
+              if (!this.audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) {
+                  this.audioCtx = new AC();
+                  this.audioDest = this.audioCtx.createMediaStreamDestination();
+                  const osc = this.audioCtx.createOscillator();
+                  const gn = this.audioCtx.createGain();
+                  gn.gain.value = 0.00001;
+                  osc.connect(gn);
+                  gn.connect(this.audioDest);
+                  osc.start();
+                  this.srcAudioNode = this.audioCtx.createMediaElementSource(
+                    this.srcVideo,
+                  );
+                  this.srcAudioNode.connect(this.audioDest);
+                  this.srcAudioNode.connect(this.audioCtx.destination);
+                }
+              }
+              if (this.audioCtx?.state === "suspended")
+                await this.audioCtx.resume().catch(() => {});
+              const tr = this.audioDest?.stream.getAudioTracks()[0];
+              if (tr) stream.addTrack(tr);
+            } catch {}
+            this.sinkVideo.srcObject = stream;
+            await this.sinkVideo.play();
+            this.startLoop();
+            if (typeof this.sinkVideo.requestPictureInPicture === "function") {
+              await this.sinkVideo.requestPictureInPicture();
+              return true;
+            }
+            if (
+              this.sinkVideo.webkitSupportsPresentationMode?.(
+                "picture-in-picture",
+              )
+            ) {
+              this.sinkVideo.webkitSetPresentationMode("picture-in-picture");
+              return true;
+            }
+            return false;
+          },
+
+          loadCompositorSource(changed) {
+            const it = state.items[state.index];
+            if (!it) return;
+            if (this.srcVideo) this.srcVideo.muted = state.muted;
+            if (!changed) return;
+            this.imgAt = performance.now();
+            this.docScroll = 0;
+            this.srcImage = null;
+            if (this.srcVideo) {
+              this.srcVideo.pause();
+              this.srcVideo.srcObject = null;
+              this.srcVideo.removeAttribute("src");
+            }
+            if (it.kind === "video" && it.url) {
+              this.srcVideo.src = it.url;
+              this.srcVideo.play().catch(() => {});
+            } else if (it.kind === "stream" && it.mediaStream) {
+              this.srcVideo.srcObject = it.mediaStream;
+              this.srcVideo.play().catch(() => {});
+            } else if (it.kind === "image" && it.url) {
+              const i = new Image();
+              i.src = it.url;
+              this.srcImage = i;
+            }
+          },
+
+          startLoop() {
+            this.stopLoop();
+            this.lastAt = performance.now();
+            // Inline Blob Web Worker keeps 30fps pumping when user leaves app/tab!
+            try {
+              const code =
+                'let i=0;onmessage=e=>{if(e.data==="s"){clearInterval(i);i=setInterval(()=>postMessage(1),33)}else clearInterval(i)}';
+              this.workerUrl = URL.createObjectURL(
+                new Blob([code], { type: "application/javascript" }),
+              );
+              this.worker = new Worker(this.workerUrl);
+              this.worker.onmessage = () => {
+                if (document.hidden && this.tier === "device-video-pip")
+                  this.drawFrame(performance.now());
+              };
+              this.worker.postMessage("s");
+            } catch {}
+            const tick = (now) => {
+              if (this.tier !== "device-video-pip") return;
+              if (!document.hidden) this.drawFrame(now);
+              this.raf = requestAnimationFrame(tick);
+            };
+            this.raf = requestAnimationFrame(tick);
+          },
+
+          stopLoop() {
+            if (this.raf) cancelAnimationFrame(this.raf);
+            this.raf = 0;
+            if (this.worker) {
+              try {
+                this.worker.postMessage("x");
+                this.worker.terminate();
+              } catch {}
+              this.worker = null;
+            }
+            if (this.workerUrl) {
+              URL.revokeObjectURL(this.workerUrl);
+              this.workerUrl = null;
+            }
+            this.srcVideo?.pause();
+          },
+
+          drawFrame(now) {
+            const g = this.ctx,
+              W = this.canvas.width,
+              H = this.canvas.height;
+            const dt = Math.min(0.1, Math.max(0.001, (now - this.lastAt) / 1000));
+            this.lastAt = now;
+            g.fillStyle = "#0A0A0A";
+            g.fillRect(0, 0, W, H);
+            const it = state.items[state.index];
+            if (!it) return;
+            const contain = (src, sw, sh) => {
+              const sc = Math.min(W / sw, H / sh);
+              g.drawImage(
+                src,
+                (W - sw * sc) / 2,
+                (H - sh * sc) / 2,
+                sw * sc,
+                sh * sc,
+              );
+            };
+            if (
+              (it.kind === "video" || it.kind === "stream") &&
+              this.srcVideo?.readyState >= 2 &&
+              this.srcVideo.videoWidth
+            ) {
+              contain(
+                this.srcVideo,
+                this.srcVideo.videoWidth,
+                this.srcVideo.videoHeight,
+              );
+            } else if (
+              it.kind === "image" &&
+              this.srcImage?.complete &&
+              this.srcImage.naturalWidth
+            ) {
+              contain(
+                this.srcImage,
+                this.srcImage.naturalWidth,
+                this.srcImage.naturalHeight,
+              );
+              if (
+                state.autoSwitch &&
+                !this.paused &&
+                now - this.imgAt >= IMAGE_MS
+              ) {
+                this.imgAt = now;
+                stepItem(1);
+              }
+            } else {
+              g.fillStyle = "#E2E2DC";
+              g.font = '500 24px "Plus Jakarta Sans",sans-serif';
+              const lines = (it.text || it.name).split("\n");
+              if (state.autoSwitch && !this.paused) this.docScroll += dt * 44;
+              let y = 70 - this.docScroll;
+              for (const ln of lines) {
+                if (y > 0 && y < H) g.fillText(ln.slice(0, 64), 40, y);
+                y += 36;
+              }
+            }
+          },
+
+          sync(itemChanged = false) {
+            this.syncMediaSession();
+            if (this.tier === "document-pip") this.renderDocWin(itemChanged);
+            else if (this.tier === "device-video-pip")
+              this.loadCompositorSource(itemChanged);
+          },
+
+          close() {
+            if (this.docWin && !this.docWin.closed) this.docWin.close();
+            this.docWin = null;
+            if (document.pictureInPictureElement)
+              document.exitPictureInPicture().catch(() => {});
+            this.stopLoop();
+            if (this.wakeLock) {
+              this.wakeLock.release().catch(() => {});
+              this.wakeLock = null;
+            }
+            this.setTier("idle");
+          },
+
+          async acquireWakeLock() {
+            try {
+              if (navigator.wakeLock)
+                this.wakeLock = await navigator.wakeLock.request("screen");
+            } catch {}
+          },
+        };
+
+        // ==================== APP STATE ====================
+        const makePlate = (title, sub, portrait) => {
+          const c = document.createElement("canvas");
+          c.width = portrait ? 900 : 1280;
+          c.height = portrait ? 1200 : 720;
+          const g = c.getContext("2d");
+          g.fillStyle = "#0A0A0A";
+          g.fillRect(0, 0, c.width, c.height);
+          for (let i = 0; i < 14; i++) {
+            g.fillStyle =
+              "rgba(245,245,243," + (0.07 + (i % 4) * 0.13).toFixed(2) + ")";
+            g.fillRect(72 + i * 64, 60 + (i % 3) * 26, 30, c.height - 260);
+          }
+          g.fillStyle = "rgba(10,10,10,0.92)";
+          g.fillRect(56, c.height - 170, Math.min(c.width - 112, 540), 116);
+          g.strokeStyle = "rgba(245,245,243,0.3)";
+          g.strokeRect(56, c.height - 170, Math.min(c.width - 112, 540), 116);
+          g.fillStyle = "#F5F5F3";
+          g.font = "600 30px Outfit,sans-serif";
+          g.fillText(title, 80, c.height - 118);
+          g.fillStyle = "#9C9C95";
+          g.font = "400 16px sans-serif";
+          g.fillText(sub, 80, c.height - 82);
+          return c.toDataURL("image/png");
+        };
+
+        const loadShortcuts = () => {
+          try {
+            return JSON.parse(localStorage.getItem(SHORTCUTS_KEY) || "[]");
+          } catch {
+            return [];
+          }
+        };
+        const saveShortcuts = (list) => {
+          try {
+            localStorage.setItem(SHORTCUTS_KEY, JSON.stringify(list));
+          } catch {}
+        };
+
+        const state = {
+          items: [
+            {
+              id: "s1",
+              name: "Monolith_Pavilion.png",
+              kind: "image",
+              ext: "png",
+              size: 1840000,
+              width: 1280,
+              height: 720,
+              albumGroup: "Studio Sample",
+              url: makePlate("Monolith Pavilion", "Visual Plate 01 · 16:9"),
+            },
+            {
+              id: "s2",
+              name: "Orbital_Study.png",
+              kind: "image",
+              ext: "png",
+              size: 1460000,
+              width: 900,
+              height: 1200,
+              albumGroup: "Studio Sample",
+              url: makePlate("Orbital Study", "Portrait Plate 02 · 3:4", true),
+            },
+            {
+              id: "s3",
+              name: "Ghanovex_Guide.md",
+              kind: "document",
+              ext: "md",
+              size: 1920,
+              albumGroup: "Studio Sample",
+              text: "GHANOVEX DEVICE PIP & COLLAGE STUDIO\n====================================\n\n• OS-Level Device PiP: Leave the app smoothly on Mobile & PC while media continues playing via Document PiP or Persistent Canvas Compositor + Web Worker 30fps clock + Hardware MediaSession Prev/Next.\n• 3-Second Auto-Hide: Top bar & PiP controls auto-hide after 3 seconds of inactivity.\n• Telegram Collage: Uploaded device photos, videos, and documents organize visually in Telegram mosaic albums without filename lists.\n• Real Web & Device Games: Capture running device games at 60fps, load local game files, or launch real websites & installed game deep-links.",
+            },
+          ],
+          shortcuts: loadShortcuts(),
+          index: 0,
+          collageFilter: "all",
+          muted: true,
+          mutedBeforeHide: true,
+          autoSwitch: false,
+          pipActive: false,
+          pipHidden: false,
+          webInteract: true,
+          rect: { x: 40, y: 40, width: 640, height: 400 },
+          iconPos: { x: 24, y: 120 },
+          savedVideoTime: 0,
+          chunkManager: null,
+          autoRaf: 0,
+        };
+
+        function defaultRectFor(item, forcedOrient) {
+          const vw = innerWidth,
+            vh = innerHeight,
+            mobile = vw < 768 || vh > vw;
+          let w, h;
+          if (item.kind === "web" || item.kind === "game" || item.kind === "stream") {
+            const ori =
+              forcedOrient ||
+              item.orient ||
+              (item.kind === "web" ? "portrait" : "landscape");
+            if (ori === "portrait") {
+              h = Math.round(Math.min(vh * 0.66, 620));
+              w = Math.round((h * 9) / 16);
+            } else {
+              w = Math.round(Math.min(vw * 0.56, 800));
+              h = Math.round((w * 9) / 16);
+            }
+          } else {
+            w = Math.round(vw * 0.5);
+            h = Math.round(vh * 0.5);
+            if (mobile && w > h) w = Math.round(h * 0.65);
+            if (!mobile && h > w) h = Math.round(w * 0.625);
+          }
+          w = Math.max(180, Math.min(w, vw - 24));
+          h = Math.max(140, Math.min(h, vh - 24));
+          return {
+            x: Math.max(12, vw - w - 20),
+            y: Math.max(12, vh - h - 20),
+            width: w,
+            height: h,
+          };
+        }
+
+        // ==================== UNIVERSAL WEBSITE CONNECTOR ====================
+        function resolveUniversalWebTarget(rawUrl) {
+          let parsed;
+          try {
+            parsed = new URL(rawUrl);
+          } catch {
+            return { embedUrl: rawUrl, orient: "landscape" };
+          }
+          const host = parsed.hostname.toLowerCase();
+          const path = parsed.pathname;
+          if (host === "youtu.be" || host.endsWith("youtube.com")) {
+            let vid = null;
+            if (host === "youtu.be") vid = path.replace(/^\/+/, "").split("/")[0];
+            else if (path === "/watch") vid = parsed.searchParams.get("v");
+            else if (path.startsWith("/shorts/")) vid = path.split("/")[2];
+            else if (path.startsWith("/live/")) vid = path.split("/")[2];
+            if (vid && /^[A-Za-z0-9_-]{6,20}$/.test(vid)) {
+              return {
+                embedUrl: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(vid) + "?autoplay=1&playsinline=1&rel=0",
+                orient: path.startsWith("/shorts/") ? "portrait" : "landscape",
+              };
+            }
+          }
+          if (host.endsWith("tiktok.com")) {
+            const m = path.match(/\/video\/(\d+)/);
+            if (m) return { embedUrl: "https://www.tiktok.com/embed/v2/" + m[1], orient: "portrait" };
+          }
+          if (host.endsWith("instagram.com")) {
+            const m = path.match(/^\/(p|reel|tv)\/([A-Za-z0-9_-]+)/);
+            if (m) return { embedUrl: "https://www.instagram.com/" + m[1] + "/" + m[2] + "/embed", orient: "portrait" };
+          }
+          if (host.endsWith("facebook.com") || host === "fb.watch") {
+            const isVid = path.includes("/videos/") || path.startsWith("/reel/") || path.startsWith("/watch") || host === "fb.watch";
+            if (isVid) {
+              return {
+                embedUrl: "https://www.facebook.com/plugins/video.php?href=" + encodeURIComponent(parsed.toString()) + "&show_text=false",
+                orient: path.startsWith("/reel/") ? "portrait" : "landscape",
+              };
+            }
+          }
+          if (host === "vimeo.com" || host === "www.vimeo.com") {
+            const m = path.match(/^\/(\d+)/);
+            if (m) return { embedUrl: "https://player.vimeo.com/video/" + m[1], orient: "landscape" };
+          }
+          if (host === "open.spotify.com") {
+            const m = path.match(/^\/(track|album|playlist|episode|show)\/([A-Za-z0-9]+)/);
+            if (m) return { embedUrl: "https://open.spotify.com/embed/" + m[1] + "/" + m[2], orient: "portrait" };
+          }
+          const isHttpHost = location.protocol === "http:" || location.protocol === "https:";
+          return {
+            embedUrl: isHttpHost
+              ? location.origin + "/api/web-bridge?url=" + encodeURIComponent(parsed.toString())
+              : parsed.toString(),
+            orient: "landscape",
+          };
+        }
+
+        // ==================== PIP FILTER + 300MB MEMORY CAP MANAGER ====================
+        const PIP_FILTER_OPTIONS = [
+          { value: "all", label: "All" },
+          { value: "image", label: "Photo" },
+          { value: "video", label: "Video" },
+          { value: "document", label: "Docs" },
+          { value: "sharing", label: "Sharing" },
+        ];
+        state.pipFilter = "all";
+        state.pipFilterChosen = false;
+        state.windowStart = 0;
+        state.windowEnd = 40;
+        state.overlayOpenMenu = null;
+        const MAX_MOUNTED_WINDOW = 80;
+        const PAGE_STEP = 40;
+
+        const isPipDeployed = () => state.pipActive || pipEngine.tier !== "idle";
+
+        function matchesPipFilter(item, filter) {
+          if (filter === "all") return true;
+          if (filter === "image") return item.kind === "image";
+          if (filter === "video") return item.kind === "video";
+          if (filter === "document")
+            return item.kind === "document" || item.kind === "pdf" || item.kind === "audio";
+          if (filter === "sharing")
+            return item.kind === "stream" || item.kind === "web" || item.kind === "game";
+          return true;
+        }
+        function countPipFilter(filter) {
+          return state.items.filter((it) => matchesPipFilter(it, filter)).length;
+        }
+        function getFilteredIndices(filter = state.pipFilter) {
+          const out = [];
+          state.items.forEach((it, idx) => {
+            if (matchesPipFilter(it, filter)) out.push(idx);
+          });
+          return out;
+        }
+        function getFilterPosition() {
+          const indices = getFilteredIndices();
+          if (!indices.length) return { position: 0, total: 0 };
+          const pos = indices.indexOf(state.index);
+          return { position: pos >= 0 ? pos + 1 : 1, total: indices.length };
+        }
+        function getPipFilterLabel() {
+          if (!state.pipFilterChosen) return "Filter";
+          const found = PIP_FILTER_OPTIONS.find((o) => o.value === state.pipFilter);
+          return found ? found.label : "Filter";
+        }
+        function selectPipFilter(next) {
+          state.pipFilter = next;
+          state.pipFilterChosen = true;
+          const indices = getFilteredIndices(next);
+          if (indices.length && !indices.includes(state.index)) {
+            state.index = indices[0];
+            state.savedVideoTime = 0;
+            ensureActiveStageUrl(state.items[state.index]);
+          }
+          renderAll();
+          pipEngine.sync(true);
+        }
+
+        // Strict 300MB Global Tab Memory Cap (LRU Blob/Bitmap Tracker + Single Active Full-Res URL)
+        const memCache = new Map();
+        let memUsedBytes = 0;
+        let memTick = 0;
+        let activeStageEntry = null;
+
+        function evictMemEntry(id) {
+          const e = memCache.get(id);
+          if (!e) return;
+          memCache.delete(id);
+          memUsedBytes = Math.max(0, memUsedBytes - e.bytes);
+          if (e.url && e.url.startsWith("blob:")) {
+            try { URL.revokeObjectURL(e.url); } catch {}
+          }
+          const it = state.items.find((x) => x.id === id);
+          if (it && it.thumbUrl === e.url) delete it.thumbUrl;
+          if (it && it.posterUrl === e.url) delete it.posterUrl;
+        }
+        function registerThumbMem(id, url, bytes) {
+          if (memCache.has(id)) evictMemEntry(id);
+          const safeBytes = Math.max(1024, Math.round(bytes));
+          memCache.set(id, { url, bytes: safeBytes, t: ++memTick });
+          memUsedBytes += safeBytes;
+          while (memUsedBytes > MAX_CAP && memCache.size > 1) {
+            let oldestId = null, oldestT = Infinity;
+            for (const [k, v] of memCache) {
+              if (k === state.items[state.index]?.id) continue;
+              if (v.t < oldestT) { oldestT = v.t; oldestId = k; }
+            }
+            if (!oldestId) break;
+            evictMemEntry(oldestId);
+          }
+        }
+        function evictOutsideWindow(keepIds) {
+          const activeId = state.items[state.index]?.id;
+          for (const k of Array.from(memCache.keys())) {
+            if (k !== activeId && !keepIds.has(k)) evictMemEntry(k);
+          }
+        }
+        function ensureActiveStageUrl(item) {
+          if (!item) return "";
+          if (!item.file) return item.url || "";
+          if (activeStageEntry && activeStageEntry.id === item.id) return activeStageEntry.url;
+          if (activeStageEntry) {
+            try { URL.revokeObjectURL(activeStageEntry.url); } catch {}
+            const prev = state.items.find((x) => x.id === activeStageEntry.id);
+            if (prev && prev.url === activeStageEntry.url) delete prev.url;
+            activeStageEntry = null;
+          }
+          const nextUrl = URL.createObjectURL(item.file);
+          item.url = nextUrl;
+          activeStageEntry = { id: item.id, url: nextUrl };
+          return nextUrl;
+        }
+        async function createDownscaledThumb(file) {
+          try {
+            if (typeof createImageBitmap === "function") {
+              const bmp = await createImageBitmap(file);
+              const w = bmp.width || 320, h = bmp.height || 240;
+              const sc = Math.min(1, 320 / Math.max(w, h));
+              const tw = Math.max(48, Math.round(w * sc)), th = Math.max(48, Math.round(h * sc));
+              const c = document.createElement("canvas");
+              c.width = tw; c.height = th;
+              c.getContext("2d")?.drawImage(bmp, 0, 0, tw, th);
+              bmp.close();
+              const blob = await new Promise((res) => c.toBlob((b) => res(b), "image/jpeg", 0.72));
+              if (blob) return { url: URL.createObjectURL(blob), width: w, height: h, bytes: tw * th * 4 + blob.size };
+            }
+          } catch {}
+          const fallback = URL.createObjectURL(file);
+          return { url: fallback, width: 1280, height: 720, bytes: Math.min(file.size || 262144, 4 * 1024 * 1024) };
+        }
+
+        let uploadAbort = null;
+        const yieldFrame = () => new Promise((r) => (window.requestAnimationFrame ? requestAnimationFrame(() => r()) : setTimeout(r, 0)));
+
+        function hydrateItemLazy(item) {
+          if (!item || !item.file) return;
+          if (item.kind === "document") {
+            if (!item.text && !item._hydrating) {
+              item._hydrating = true;
+              item.file.slice(0, Math.min(item.file.size, 512 * 1024)).text().then((t) => {
+                item.text = t;
+                item._hydrating = false;
+                renderCollage();
+                if (state.items[state.index]?.id === item.id) renderStage();
+              });
+            }
+            return;
+          }
+          if (item.kind === "image" && !item.thumbUrl && !item._hydrating) {
+            item._hydrating = true;
+            createDownscaledThumb(item.file).then((res) => {
+              item.thumbUrl = res.url;
+              item.width = res.width;
+              item.height = res.height;
+              item._hydrating = false;
+              registerThumbMem(item.id, res.url, res.bytes);
+              renderCollage();
+              renderStage();
+            });
+            return;
+          }
+          if (item.kind === "video" && !item.posterUrl && !item._hydrating) {
+            item._hydrating = true;
+            const tmpUrl = URL.createObjectURL(item.file);
+            extractVisualMeta("video", tmpUrl).then((meta) => {
+              try { URL.revokeObjectURL(tmpUrl); } catch {}
+              item._hydrating = false;
+              Object.assign(item, meta);
+              if (meta.posterUrl) registerThumbMem(item.id, meta.posterUrl, 320 * 240 * 4);
+              renderCollage();
+              renderStage();
+            });
+          }
+        }
+
+        function renderCollage() {
+          const panel = $("collage-panel");
+          const locked = isPipDeployed();
+          if (panel) panel.classList.toggle("locked", locked);
+          $("collage-locked-badge")?.classList.toggle("hidden", !locked);
+          $("btn-collage-add-more").disabled = locked;
+          document.querySelectorAll(".filter-tab").forEach((b) => { b.disabled = locked; });
+
+          const container = $("collage-container");
+          container.innerHTML = "";
+          const filtered = state.items
+            .map((item, idx) => ({ item, idx }))
+            .filter(({ item }) => {
+              if (state.collageFilter === "all") return true;
+              if (state.collageFilter === "document")
+                return (
+                  item.kind === "document" ||
+                  item.kind === "pdf" ||
+                  item.kind === "audio"
+                );
+              return item.kind === state.collageFilter;
+            });
+
+          $("collage-count").textContent = filtered.length + " items";
+          if (!filtered.length) {
+            container.innerHTML =
+              '<div class="muted" style="text-align:center;padding:36px 12px">No media in this category. Tap + Add More to import photos, videos, or documents.</div>';
+            return;
+          }
+
+          const clampedEnd = Math.min(filtered.length, Math.max(state.windowEnd, PAGE_STEP));
+          const clampedStart = Math.max(0, Math.min(state.windowStart, Math.max(0, clampedEnd - MAX_MOUNTED_WINDOW)));
+          const slice = filtered.slice(clampedStart, clampedEnd);
+          const visibleIds = new Set(slice.map((s) => s.item.id));
+          evictOutsideWindow(visibleIds);
+          slice.forEach(({ item }) => hydrateItemLazy(item));
+
+          if (clampedStart > 0) {
+            const prevBtn = document.createElement("button");
+            prevBtn.type = "button";
+            prevBtn.className = "btn-outline mono";
+            prevBtn.disabled = locked;
+            prevBtn.style.margin = "0 auto 6px";
+            prevBtn.textContent = "Show earlier (" + clampedStart + " hidden for 300 MB cap)";
+            prevBtn.onclick = () => {
+              if (isPipDeployed()) return;
+              state.windowStart = Math.max(0, clampedStart - PAGE_STEP);
+              state.windowEnd = Math.min(filtered.length, state.windowStart + MAX_MOUNTED_WINDOW);
+              renderCollage();
+            };
+            container.append(prevBtn);
+          }
+
+          for (let off = 0; off < slice.length; off += 10) {
+            const chunk = slice.slice(off, off + 10);
+            const first = chunk[0].item;
+            const ratio =
+              first.width && first.height ? first.width / first.height : 1.5;
+            const tpl = getTelegramTemplate(chunk.length, ratio >= 1.35);
+
+            const wrap = document.createElement("div");
+            const head = document.createElement("div");
+            head.className = "tg-album-head";
+            head.innerHTML =
+              "<span>" +
+              (first.albumGroup || "Media Collage") +
+              '</span><span class="mono">' +
+              chunk.length +
+              "</span>";
+            const grid = document.createElement("div");
+            grid.className = "tg-album-grid";
+            grid.style.gridTemplateColumns =
+              "repeat(" + tpl.cols + ", minmax(0, 1fr))";
+            grid.style.gridAutoRows =
+              chunk.length === 1 ? "185px" : chunk.length <= 3 ? "120px" : "92px";
+
+            chunk.forEach(({ item, idx }, i) => {
+              const s = tpl.slots[i];
+              const tile = document.createElement("button");
+              tile.type = "button";
+              tile.disabled = locked;
+              tile.className = "tg-tile" + (idx === state.index ? " active" : "");
+              tile.setAttribute(
+                "aria-label",
+                "Open " + item.kind + " item " + (idx + 1),
+              );
+              tile.style.gridColumn = s.c;
+              tile.style.gridRow = s.r;
+              tile.style.borderRadius =
+                (s.tl ? "10px" : "2px") +
+                " " +
+                (s.tr ? "10px" : "2px") +
+                " " +
+                (s.br ? "10px" : "2px") +
+                " " +
+                (s.bl ? "10px" : "2px");
+
+              const imgSrc = item.thumbUrl || item.url;
+              if (item.kind === "image" && imgSrc) {
+                const img = document.createElement("img");
+                img.src = imgSrc;
+                img.loading = "lazy";
+                img.decoding = "async";
+                img.alt = "";
+                tile.append(img);
+              } else if (item.kind === "video") {
+                if (item.posterUrl) {
+                  const img = document.createElement("img");
+                  img.src = item.posterUrl;
+                  img.loading = "lazy";
+                  img.decoding = "async";
+                  img.alt = "";
+                  tile.append(img);
+                }
+                const badge = document.createElement("div");
+                badge.className = "tg-play-badge";
+                badge.innerHTML = '<div class="tg-play-circle">▶</div>';
+                const dur = document.createElement("span");
+                dur.className = "tg-duration mono";
+                dur.textContent = fmtDur(item.duration);
+                tile.append(badge, dur);
+              } else {
+                const card = document.createElement("div");
+                card.className = "tg-doc-card";
+                const ext = document.createElement("div");
+                ext.className = "tg-doc-ext mono";
+                ext.textContent = (item.ext || item.kind).toUpperCase();
+                const lines = document.createElement("div");
+                lines.className = "tg-doc-lines";
+                lines.textContent =
+                  item.text?.slice(0, 140) ||
+                  (item.kind === "stream"
+                    ? "Live Device Capture"
+                    : item.kind.toUpperCase());
+                card.append(ext, lines);
+                tile.append(card);
+              }
+
+              tile.onclick = () => {
+                if (isPipDeployed()) return;
+                state.index = idx;
+                state.savedVideoTime = 0;
+                ensureActiveStageUrl(state.items[idx]);
+                renderAll();
+                pipEngine.sync(true);
+              };
+              grid.append(tile);
+            });
+
+            wrap.append(head, grid);
+            container.append(wrap);
+          }
+
+          if (filtered.length > clampedEnd) {
+            const moreBtn = document.createElement("button");
+            moreBtn.type = "button";
+            moreBtn.disabled = locked;
+            moreBtn.className = "btn-outline mono";
+            moreBtn.style.margin = "8px auto";
+            moreBtn.textContent = "Load more (" + (filtered.length - clampedEnd) + " remaining)";
+            moreBtn.onclick = () => {
+              if (isPipDeployed()) return;
+              const nextEnd = Math.min(filtered.length, clampedEnd + PAGE_STEP);
+              state.windowEnd = nextEnd;
+              state.windowStart = Math.max(0, nextEnd - MAX_MOUNTED_WINDOW);
+              renderCollage();
+            };
+            container.append(moreBtn);
+          }
+        }
+
+        // ==================== RENDER STAGE & OVERLAY PIP ====================
+        function buildContentNode(item, frameless) {
+          if (item.kind === "image") {
+            const img = document.createElement("img");
+            img.src = ensureActiveStageUrl(item) || item.thumbUrl || "";
+            img.alt = item.kind;
+            return img;
+          }
+          if (item.kind === "stream" && item.mediaStream) {
+            const v = document.createElement("video");
+            v.srcObject = item.mediaStream;
+            v.muted = state.muted;
+            v.autoplay = true;
+            v.playsInline = true;
+            v.controls = !frameless;
+            setTimeout(() => v.play().catch(() => {}), 10);
+            return v;
+          }
+          if (item.kind === "video") {
+            const v = document.createElement("video");
+            v.src = ensureActiveStageUrl(item) || "";
+            v.muted = state.muted;
+            v.playsInline = true;
+            v.controls = !frameless;
+            if (state.savedVideoTime > 0) v.currentTime = state.savedVideoTime;
+            if (item.file) {
+              state.chunkManager?.clear();
+              state.chunkManager = new ChunkStreamManager(item.file);
+              state.chunkManager.prefetch(0);
+            }
+            v.ontimeupdate = () => {
+              state.savedVideoTime = v.currentTime;
+              if (state.chunkManager && v.duration > 0) {
+                const idx = Math.floor(
+                  (v.currentTime / v.duration) * state.chunkManager.totalChunks,
+                );
+                if (idx !== state.chunkManager.activeChunk) {
+                  state.chunkManager.prefetch(idx);
+                }
+              }
+            };
+            v.onended = () => {
+              if (state.autoSwitch && !state.pipHidden) stepItem(1);
+            };
+            setTimeout(() => {
+              if (!state.pipHidden) v.play().catch(() => {});
+            }, 20);
+            return v;
+          }
+          if (item.kind === "pdf") {
+            const f = document.createElement("iframe");
+            f.src = (ensureActiveStageUrl(item) || "") + (frameless ? "#toolbar=0&navpanes=0" : "");
+            return f;
+          }
+          if (item.kind === "web" || item.kind === "game") {
+            const f = document.createElement("iframe");
+            const src = item.webUrl || ensureActiveStageUrl(item) || "";
+            const isBridged = src.includes("/api/web-bridge");
+            f.sandbox = isBridged
+              ? "allow-scripts allow-forms allow-popups allow-presentation"
+              : "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-presentation";
+            f.referrerPolicy = "no-referrer";
+            f.src = src;
+            if (frameless && !state.webInteract) f.style.pointerEvents = "none";
+            return f;
+          }
+          const d = document.createElement("div");
+          d.className = frameless ? "pip-doc" : "doc-box";
+          d.textContent = item.text || item.name;
+          return d;
+        }
+
+        function renderStage() {
+          const item = state.items[state.index];
+          const deployed = isPipDeployed();
+          const pos = deployed ? getFilterPosition() : { position: item ? state.index + 1 : 0, total: state.items.length };
+          $("stage-counter").textContent = pos.position + " / " + pos.total;
+          $("stage-filter-wrap")?.classList.toggle("hidden", !deployed);
+          $("stage-add-wrap")?.classList.toggle("hidden", !deployed);
+          if ($("btn-stage-filter")) {
+            $("btn-stage-filter").textContent = getPipFilterLabel() + " ▾";
+            $("btn-stage-filter").classList.toggle("active", state.pipFilter !== "all");
+          }
+          const memMb = (memUsedBytes / (1024 * 1024)).toFixed(1);
+          $("stage-meta").textContent = item
+            ? item.kind.toUpperCase() +
+              " · " +
+              (item.size ? fmtBytes(item.size) : "Live") +
+              " · " +
+              memMb +
+              " MB / 300.0 MB RAM cap"
+            : "No media";
+          $("btn-stage-mute").textContent = state.muted ? "Muted" : "Sound On";
+          $("btn-stage-auto").classList.toggle("active", state.autoSwitch);
+
+          const body = $("stage-body");
+          body.innerHTML = "";
+          if (!item) return;
+          if (deployed) {
+            body.innerHTML =
+              '<div style="text-align:center;padding:32px"><div style="font-size:15px;font-weight:600;margin-bottom:8px">Playing in Device Picture-in-Picture</div><div class="muted">Media Collage is locked while PiP is deployed. Use Filter, Add, Prev, or Next in PiP controls.</div></div>';
+            return;
+          }
+          body.append(buildContentNode(item, false));
+        }
+
+        function applyPipRect() {
+          const el = $("pip-window");
+          el.style.transform =
+            "translate3d(" + state.rect.x + "px," + state.rect.y + "px,0)";
+          el.style.width = state.rect.width + "px";
+          el.style.height = state.rect.height + "px";
+        }
+
+        function renderOverlayPip() {
+          const win = $("pip-window"),
+            circle = $("pip-circle");
+          if (!state.pipActive) {
+            win.classList.remove("active");
+            circle.classList.remove("active");
+            return;
+          }
+          if (state.pipHidden) {
+            win.classList.remove("active");
+            circle.classList.add("active");
+            circle.style.transform =
+              "translate3d(" +
+              state.iconPos.x +
+              "px," +
+              state.iconPos.y +
+              "px,0)";
+            return;
+          }
+          circle.classList.remove("active");
+          win.classList.add("active");
+          applyPipRect();
+          const item = state.items[state.index];
+          const box = $("pip-content");
+          if (box.dataset.renderedId !== (item?.id || "")) {
+            box.dataset.renderedId = item?.id || "";
+            box.innerHTML = "";
+            if (item) box.append(buildContentNode(item, true));
+          } else {
+            const v = box.querySelector("video");
+            if (v) v.muted = state.muted;
+          }
+
+          const ctrls = $("pip-controls");
+          ctrls.innerHTML = "";
+          const left = document.createElement("div");
+          left.className = "pip-ctrl-group";
+          const right = document.createElement("div");
+          right.className = "pip-ctrl-group";
+          const mk = (parent, txt, on, fn) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "pip-mini-btn" + (on ? " on" : "");
+            b.textContent = txt;
+            b.onclick = (e) => {
+              e.stopPropagation();
+              pipCtrlAuto.show();
+              fn();
+            };
+            parent.append(b);
+          };
+          mk(left, "Prev", false, () => { state.overlayOpenMenu = null; stepItem(-1); });
+          mk(left, "Next", false, () => { state.overlayOpenMenu = null; stepItem(1); });
+
+          // Filter dropdown right of Next
+          const fWrap = document.createElement("div");
+          fWrap.className = "pip-menu-wrap";
+          mk(fWrap, getPipFilterLabel() + " ▾", state.pipFilter !== "all" || state.overlayOpenMenu === "filter", () => {
+            state.overlayOpenMenu = state.overlayOpenMenu === "filter" ? null : "filter";
+            renderOverlayPip();
+          });
+          if (state.overlayOpenMenu === "filter") {
+            const dd = document.createElement("div");
+            dd.className = "pip-dropdown left";
+            PIP_FILTER_OPTIONS.forEach((opt) => {
+              const ob = document.createElement("button");
+              ob.type = "button";
+              ob.className = "pip-dd-opt" + (state.pipFilter === opt.value ? " on" : "");
+              ob.innerHTML = "<span>" + opt.label + '</span><span class="mono" style="opacity:.7">' + countPipFilter(opt.value) + "</span>";
+              ob.onclick = (e) => {
+                e.stopPropagation();
+                state.overlayOpenMenu = null;
+                selectPipFilter(opt.value);
+              };
+              dd.append(ob);
+            });
+            fWrap.append(dd);
+          }
+          left.append(fWrap);
+
+          // Add dropdown left of Muted
+          const aWrap = document.createElement("div");
+          aWrap.className = "pip-menu-wrap";
+          mk(aWrap, "+ Add ▾", state.overlayOpenMenu === "add", () => {
+            state.overlayOpenMenu = state.overlayOpenMenu === "add" ? null : "add";
+            renderOverlayPip();
+          });
+          if (state.overlayOpenMenu === "add") {
+            const dd = document.createElement("div");
+            dd.className = "pip-dropdown right";
+            const r1 = document.createElement("div");
+            r1.className = "row";
+            const bf = document.createElement("button");
+            bf.type = "button"; bf.className = "btn-primary"; bf.style.cssText = "flex:1;min-height:32px;padding:4px 8px";
+            bf.textContent = "Add Folder";
+            bf.onclick = (e) => { e.stopPropagation(); state.overlayOpenMenu = null; $("btn-pc-folder").click(); renderOverlayPip(); };
+            const bl = document.createElement("button");
+            bl.type = "button"; bl.className = "btn-outline"; bl.style.cssText = "flex:1;min-height:32px;padding:4px 8px";
+            bl.textContent = "Add Files";
+            bl.onclick = (e) => { e.stopPropagation(); state.overlayOpenMenu = null; $("btn-dir-pick").click(); renderOverlayPip(); };
+            r1.append(bf, bl);
+
+            const r2 = document.createElement("div");
+            r2.className = "row";
+            const sel = document.createElement("select");
+            sel.style.cssText = "flex:1;min-height:32px;padding:4px 6px;font-size:11px";
+            sel.innerHTML = $("mobile-cat").innerHTML;
+            sel.value = $("mobile-cat").value;
+            const bo = document.createElement("button");
+            bo.type = "button"; bo.className = "btn-outline"; bo.style.cssText = "min-height:32px;padding:4px 8px";
+            bo.textContent = "Open";
+            bo.onclick = (e) => {
+              e.stopPropagation();
+              $("mobile-cat").value = sel.value;
+              state.overlayOpenMenu = null;
+              $("btn-mobile-open").click();
+              renderOverlayPip();
+            };
+            r2.append(sel, bo);
+
+            const bc = document.createElement("button");
+            bc.type = "button"; bc.className = "btn-outline"; bc.style.cssText = "width:100%;min-height:32px;padding:4px 8px";
+            bc.textContent = "Capture Running Game / App";
+            bc.onclick = (e) => { e.stopPropagation(); state.overlayOpenMenu = null; $("btn-capture-game").click(); renderOverlayPip(); };
+            dd.append(r1, r2, bc);
+            aWrap.append(dd);
+          }
+          right.append(aWrap);
+
+          mk(right, state.muted ? "Muted" : "Sound", !state.muted, () => {
+            state.muted = !state.muted;
+            renderOverlayPip();
+          });
+          mk(right, "Auto", state.autoSwitch, () => {
+            state.autoSwitch = !state.autoSwitch;
+            renderOverlayPip();
+          });
+          mk(right, "Hide", false, () => {
+            state.overlayOpenMenu = null;
+            state.pipHidden = true;
+            renderOverlayPip();
+          });
+          mk(right, "Close", false, () => {
+            state.overlayOpenMenu = null;
+            state.pipActive = false;
+            pipEngine.close();
+            renderAll();
+          });
+          ctrls.append(left, right);
+          pipCtrlAuto.show();
+        }
+
+        function renderShortcuts() {
+          const deck = $("shortcuts-deck");
+          deck.innerHTML = "";
+          $("shortcuts-count").textContent = state.shortcuts.length + " saved";
+          if (!state.shortcuts.length) {
+            deck.innerHTML =
+              '<div class="muted" style="grid-column:1/-1;text-align:center;padding:28px">No saved websites or device games yet. Add any real website URL or installed game deep-link above.</div>';
+            return;
+          }
+          state.shortcuts.forEach((sc) => {
+            const card = document.createElement("div");
+            card.className = "shortcut-card";
+            const top = document.createElement("div");
+            const k = document.createElement("div");
+            k.className = "muted";
+            k.textContent =
+              sc.category === "device-game" ? "Device Game" : "Live Website";
+            const h = document.createElement("div");
+            h.style.cssText =
+              "font-weight:600;font-size:14px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+            h.textContent = sc.title;
+            const u = document.createElement("div");
+            u.className = "mono muted";
+            u.style.cssText =
+              "margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+            u.textContent = sc.target;
+            top.append(k, h, u);
+
+            const acts = document.createElement("div");
+            acts.className = "row";
+            const openBtn = document.createElement("button");
+            openBtn.className = "btn-primary";
+            openBtn.style.flex = "1";
+            openBtn.textContent = sc.isProtocol ? "Launch App" : "Float PiP";
+            openBtn.onclick = () => {
+              if (sc.isProtocol) {
+                location.href = sc.target;
+              } else {
+                state.items.unshift({
+                  id: "w-" + Date.now(),
+                  name: sc.title,
+                  kind: sc.category === "device-game" ? "game" : "web",
+                  ext: "https",
+                  size: 0,
+                  webUrl: sc.target,
+                  orient: sc.orient,
+                  albumGroup: "Real Web & Games",
+                });
+                state.index = 0;
+                renderAll();
+                pipEngine.open(sc.orient);
+              }
+            };
+            const delBtn = document.createElement("button");
+            delBtn.className = "btn-outline";
+            delBtn.textContent = "Remove";
+            delBtn.onclick = () => {
+              state.shortcuts = state.shortcuts.filter((x) => x.id !== sc.id);
+              saveShortcuts(state.shortcuts);
+              renderShortcuts();
+            };
+            acts.append(openBtn, delBtn);
+            card.append(top, acts);
+            deck.append(card);
+          });
+        }
+
+        function renderMobileDock() {
+          const dock = $("mobile-app-dock");
+          if (!dock) return;
+          dock.innerHTML = "";
+          const appsBtn = document.createElement("button");
+          appsBtn.type = "button";
+          appsBtn.className = "dock-chip primary";
+          appsBtn.textContent = "Apps";
+          appsBtn.onclick = () => $("capture-modal").classList.add("open");
+          dock.append(appsBtn);
+
+          const defaults = [
+            { title: "YouTube", target: "https://m.youtube.com/", isProtocol: false, external: true },
+            { title: "Facebook", target: "https://m.facebook.com/", isProtocol: false, external: true },
+            { title: "Roblox", target: "roblox://", isProtocol: true, external: true },
+            { title: "Minecraft", target: "minecraft://", isProtocol: true, external: true },
+          ];
+          const list = state.shortcuts.length ? state.shortcuts : defaults;
+          list.forEach((sc) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "dock-chip";
+            b.textContent = sc.title;
+            b.onclick = () => {
+              pipEngine.open();
+              if (sc.isProtocol || sc.external) {
+                const a = document.createElement("a");
+                a.href = sc.target;
+                if (/^https?:\/\//i.test(sc.target)) a.target = "_blank";
+                a.rel = "noopener noreferrer";
+                a.click();
+              } else {
+                const resolved = resolveUniversalWebTarget(sc.target);
+                state.items.unshift({
+                  id: "w-" + Date.now(),
+                  name: sc.title,
+                  kind: "web",
+                  ext: "https",
+                  size: 0,
+                  webUrl: resolved.embedUrl,
+                  orient: resolved.orient,
+                  albumGroup: "Real Web & Games",
+                });
+                state.index = 0;
+                renderAll();
+                pipEngine.open(resolved.orient);
+              }
+            };
+            dock.append(b);
+          });
+        }
+
+        function renderAll() {
+          renderCollage();
+          renderStage();
+          renderOverlayPip();
+          renderShortcuts();
+          renderMobileDock();
+        }
+
+        function stepItem(delta) {
+          if (state.items.length <= 1) return;
+          if (isPipDeployed() && state.pipFilter !== "all") {
+            const indices = getFilteredIndices(state.pipFilter);
+            if (!indices.length) return;
+            const cur = indices.indexOf(state.index);
+            if (cur === -1) {
+              state.index = delta >= 0 ? indices[0] : indices[indices.length - 1];
+            } else {
+              state.index = indices[(cur + delta + indices.length) % indices.length];
+            }
+          } else {
+            state.index =
+              (state.index + delta + state.items.length) % state.items.length;
+          }
+          state.savedVideoTime = 0;
+          ensureActiveStageUrl(state.items[state.index]);
+          renderAll();
+          pipEngine.sync(true);
+        }
+
+        // ==================== NON-BLOCKING CHUNKED + ADDITIVE FILE INGESTION ====================
+        function showUploadProgress(open, opts = {}) {
+          const modal = $("upload-modal");
+          modal.classList.toggle("open", open);
+          if (!open) return;
+          $("upload-modal-title").textContent = "Importing " + (opts.label || "media");
+          $("upload-modal-phase").textContent = opts.phase || "Organizing into Telegram collage...";
+          $("upload-modal-pct").textContent = (opts.percent || 0) + "%";
+          $("upload-modal-bar").style.width = Math.max(2, opts.percent || 0) + "%";
+          $("upload-modal-files").textContent = (opts.processed || 0) + " / " + (opts.total || 0) + " files";
+          $("upload-modal-bytes").textContent = fmtBytes(opts.processedBytes || 0) + " / " + fmtBytes(opts.totalBytes || 0);
+        }
+
+        async function ingestFiles(fileList, label, existingAbort) {
+          const files = Array.from(fileList);
+          if (!files.length) {
+            showUploadProgress(false);
+            return;
+          }
+          uploadAbort = existingAbort || { aborted: false };
+          const totalBytes = files.reduce((s, f) => s + (f.size || 0), 0);
+          let processedBytes = 0;
+          const incoming = [];
+          const now = Date.now();
+          const BATCH = 40;
+
+          showUploadProgress(true, {
+            label,
+            phase: "Organizing into Telegram collage...",
+            percent: 0,
+            processed: 0,
+            total: files.length,
+            processedBytes: 0,
+            totalBytes,
+          });
+
+          for (let start = 0; start < files.length; start += BATCH) {
+            if (uploadAbort.aborted) {
+              showUploadProgress(false);
+              return;
+            }
+            const end = Math.min(files.length, start + BATCH);
+            for (let i = start; i < end; i++) {
+              const f = files[i];
+              const kind = detectKind(f.name, f.type);
+              incoming.push({
+                id: "f-" + now + "-" + i + "-" + Math.random().toString(36).slice(2, 6),
+                name: f.name,
+                kind,
+                ext: (f.name.split(".").pop() || "bin").toLowerCase(),
+                size: f.size || 0,
+                file: f,
+                albumGroup: label,
+              });
+              processedBytes += f.size || 0;
+            }
+            showUploadProgress(true, {
+              label,
+              phase: "Organizing into Telegram collage...",
+              percent: Math.round((incoming.length / files.length) * 100),
+              processed: incoming.length,
+              total: files.length,
+              processedBytes,
+              totalBytes,
+            });
+            await yieldFrame();
+          }
+
+          showUploadProgress(false);
+          if (!incoming.length) return;
+
+          // Additive upload: replace initial Studio Sample seeds only on first upload, otherwise append!
+          const onlySeeds =
+            state.items.length > 0 &&
+            state.items.every((it) => it.id === "s1" || it.id === "s2" || it.id === "s3");
+          if (onlySeeds) {
+            state.items = incoming;
+            state.index = 0;
+          } else {
+            const nextIdx = state.items.length;
+            state.items = state.items.concat(incoming);
+            state.index = nextIdx;
+          }
+          hydrateItemLazy(state.items[state.index]);
+          $("source-label").textContent = label;
+          renderAll();
+        }
+
+        // ==================== EVENT WIRING ====================
+        $("btn-upload-cancel").onclick = () => {
+          if (uploadAbort) uploadAbort.aborted = true;
+          showUploadProgress(false);
+        };
+        $("btn-collage-add-more").onclick = () => $("input-mobile").click();
+        $("btn-pc-folder").onclick = async () => {
+          if (window.showDirectoryPicker) {
+            try {
+              const dir = await window.showDirectoryPicker({ mode: "read" });
+              const ctrl = { aborted: false };
+              uploadAbort = ctrl;
+              const files = [];
+              let scannedBytes = 0;
+              showUploadProgress(true, {
+                label: dir.name,
+                phase: "Scanning device folder...",
+                percent: 4,
+                processed: 0,
+                total: 0,
+                processedBytes: 0,
+                totalBytes: 0,
+              });
+              async function walk(h, d) {
+                if (ctrl.aborted || d > 6 || files.length >= 5000) return;
+                for await (const e of h.values()) {
+                  if (ctrl.aborted || files.length >= 5000) return;
+                  if (e.kind === "file") {
+                    const f = await e.getFile();
+                    files.push(f);
+                    scannedBytes += f.size || 0;
+                    if (files.length % 25 === 0) {
+                      showUploadProgress(true, {
+                        label: dir.name,
+                        phase: "Scanning device folder...",
+                        percent: Math.min(30, 5 + Math.floor(files.length / 40)),
+                        processed: files.length,
+                        total: files.length,
+                        processedBytes: scannedBytes,
+                        totalBytes: scannedBytes,
+                      });
+                      await yieldFrame();
+                    }
+                  } else if (e.kind === "directory") {
+                    await walk(e, d + 1);
+                  }
+                }
+              }
+              await walk(dir, 0);
+              if (ctrl.aborted) {
+                showUploadProgress(false);
+                return;
+              }
+              await ingestFiles(files, dir.name, ctrl);
+              return;
+            } catch {
+              showUploadProgress(false);
+            }
+          }
+          $("input-dir").click();
+        };
+        $("btn-dir-pick").onclick = () => $("input-mobile").click();
+        $("input-dir").onchange = (e) => {
+          if (e.target.files?.length) ingestFiles(e.target.files, "PC Folder");
+          e.target.value = "";
+        };
+        $("btn-mobile-open").onclick = () => {
+          $("input-mobile").accept = $("mobile-cat").value;
+          $("input-mobile").click();
+        };
+        $("input-mobile").onchange = (e) => {
+          if (e.target.files?.length)
+            ingestFiles(e.target.files, "Device Gallery");
+          e.target.value = "";
+        };
+
+        document.querySelectorAll(".filter-tab").forEach((btn) => {
+          btn.onclick = () => {
+            if (isPipDeployed()) return;
+            document
+              .querySelectorAll(".filter-tab")
+              .forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            state.collageFilter = btn.dataset.filter;
+            state.windowStart = 0;
+            state.windowEnd = PAGE_STEP;
+            renderCollage();
+          };
+        });
+
+        // Universal Website Connector (Smart Embeds + Universal Bridge)
+        $("web-form").onsubmit = (e) => {
+          e.preventDefault();
+          const url = sanitizeUrl($("web-url-input").value);
+          if (!url) return;
+          const resolved = resolveUniversalWebTarget(url);
+          const sel = $("web-orient-select").value;
+          const orient = sel === "auto" ? resolved.orient : sel;
+          state.items.unshift({
+            id: "w-" + Date.now(),
+            name: new URL(url).hostname,
+            kind: orient === "landscape" ? "game" : "web",
+            ext: "https",
+            size: 0,
+            webUrl: resolved.embedUrl,
+            orient,
+            albumGroup: "Real Websites",
+          });
+          state.index = 0;
+          renderAll();
+          pipEngine.open(orient);
+        };
+        $("btn-save-site").onclick = () => {
+          const url = sanitizeUrl($("web-url-input").value);
+          if (!url) return;
+          const sel = $("web-orient-select").value;
+          state.shortcuts.unshift({
+            id: "sc-" + Date.now(),
+            title: new URL(url).hostname,
+            target: url,
+            category: "website",
+            orient: sel === "auto" ? "landscape" : sel,
+            isProtocol: false,
+          });
+          saveShortcuts(state.shortcuts);
+          $("web-url-input").value = "";
+          renderShortcuts();
+          renderMobileDock();
+        };
+
+        // Targeted Running App / Game Capture Source Picker
+        $("btn-capture-game").onclick = () => $("capture-modal").classList.add("open");
+        $("btn-capture-close").onclick = () => $("capture-modal").classList.remove("open");
+        document.querySelectorAll("#capture-modal .capture-opt").forEach((btn) => {
+          btn.onclick = async () => {
+            const surface = btn.dataset.surface || "window";
+            $("capture-modal").classList.remove("open");
+            if (!navigator.mediaDevices?.getDisplayMedia) return;
+            let stream = null;
+            try {
+              stream = await navigator.mediaDevices.getDisplayMedia({
+                video: { displaySurface: surface, frameRate: { ideal: 60 } },
+                audio: true,
+                selfBrowserSurface: "exclude",
+                surfaceSwitching: "include",
+                monitorTypeSurfaces: surface === "window" ? "exclude" : "include",
+              });
+            } catch {
+              try {
+                stream = await navigator.mediaDevices.getDisplayMedia({
+                  video: { frameRate: { ideal: 60 } },
+                  audio: true,
+                });
+              } catch {}
+            }
+            if (!stream) return;
+            const capId = "cap-" + Date.now();
+            const vTrack = stream.getVideoTracks()[0];
+            if (vTrack) {
+              vTrack.addEventListener("ended", () => {
+                state.items = state.items.filter((x) => x.id !== capId);
+                state.index = Math.max(0, Math.min(state.index, state.items.length - 1));
+                renderAll();
+                pipEngine.sync(true);
+              });
+            }
+            state.items.unshift({
+              id: capId,
+              name: vTrack?.label || "Live Game / App Capture",
+              kind: "stream",
+              ext: "live",
+              size: 0,
+              mediaStream: stream,
+              orient: "landscape",
+              albumGroup: "Live Device Capture",
+            });
+            state.index = 0;
+            renderAll();
+            await pipEngine.open("landscape");
+          };
+        });
+        $("btn-load-local-game").onclick = () => $("input-local-game").click();
+        $("input-local-game").onchange = (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          const url = URL.createObjectURL(f);
+          state.items.unshift({
+            id: "lg-" + Date.now(),
+            name: f.name,
+            kind: "game",
+            ext: "html",
+            size: f.size,
+            url,
+            orient: "landscape",
+            albumGroup: "Local Device Games",
+          });
+          state.index = 0;
+          e.target.value = "";
+          renderAll();
+          pipEngine.open("landscape");
+        };
+        $("game-link-form").onsubmit = (e) => {
+          e.preventDefault();
+          const title = $("game-title-input").value.trim();
+          const raw = $("game-uri-input").value.trim();
+          if (!title || !raw) return;
+          const isProto = ALLOWED_PROTO.test(raw);
+          const target = isProto ? raw : sanitizeUrl(raw);
+          if (!target) return;
+          state.shortcuts.unshift({
+            id: "gm-" + Date.now(),
+            title,
+            target,
+            category: "device-game",
+            orient: "landscape",
+            isProtocol: isProto,
+          });
+          saveShortcuts(state.shortcuts);
+          $("game-title-input").value = "";
+          $("game-uri-input").value = "";
+          renderShortcuts();
+        };
+
+        // OPFS Vault
+        async function refreshOpfs() {
+          if (!navigator.storage?.getDirectory) {
+            $("opfs-status").textContent = "OPFS unavailable in this context.";
+            return;
+          }
+          const dir = await (
+            await navigator.storage.getDirectory()
+          ).getDirectoryHandle("ghanovex-vault", { create: true });
+          const est = await navigator.storage.estimate().catch(() => ({}));
+          const list = $("opfs-list");
+          list.innerHTML = "";
+          let count = 0;
+          for await (const h of dir.values()) {
+            if (h.kind !== "file") continue;
+            count++;
+            const f = await h.getFile();
+            const row = document.createElement("div");
+            row.className = "panel-pad between";
+            row.style.borderTop = "1px solid #1A1A1A";
+            row.innerHTML =
+              '<div><div style="font-size:13px;font-weight:500">' +
+              detectKind(f.name, f.type).toUpperCase() +
+              '</div><div class="mono muted">' +
+              fmtBytes(f.size) +
+              "</div></div>";
+            const acts = document.createElement("div");
+            acts.className = "row";
+            const b1 = document.createElement("button");
+            b1.className = "btn-primary";
+            b1.textContent = "Device PiP";
+            b1.onclick = async () => {
+              await ingestFiles([f], "OPFS Vault");
+              pipEngine.open();
+            };
+            const b2 = document.createElement("button");
+            b2.className = "btn-outline";
+            b2.textContent = "Delete";
+            b2.onclick = async () => {
+              await dir.removeEntry(h.name);
+              refreshOpfs();
+            };
+            acts.append(b1, b2);
+            row.append(acts);
+            list.append(row);
+          }
+          $("opfs-status").textContent =
+            count +
+            " files · " +
+            fmtBytes(est.usage || 0) +
+            " used of " +
+            fmtBytes(est.quota || 0);
+          if (!count)
+            list.innerHTML =
+              '<div class="panel-pad muted" style="text-align:center;padding:36px">OPFS Vault is empty.</div>';
+        }
+        async function writeOpfs(file) {
+          if (!navigator.storage?.getDirectory) return;
+          const dir = await (
+            await navigator.storage.getDirectory()
+          ).getDirectoryHandle("ghanovex-vault", { create: true });
+          const fh = await dir.getFileHandle(
+            file.name.replace(/[/\\:*?"<>|]/g, "_"),
+            { create: true },
+          );
+          const w = await fh.createWritable();
+          for (let off = 0; off < file.size; off += CHUNK_SIZE)
+            await w.write(
+              file.slice(off, Math.min(file.size, off + CHUNK_SIZE)),
+            );
+          await w.close();
+        }
+        $("btn-opfs-import").onclick = () => $("input-opfs").click();
+        $("input-opfs").onchange = async (e) => {
+          for (const f of Array.from(e.target.files || [])) await writeOpfs(f);
+          e.target.value = "";
+          refreshOpfs();
+        };
+        $("btn-opfs-clear").onclick = async () => {
+          if (!navigator.storage?.getDirectory) return;
+          const dir = await (
+            await navigator.storage.getDirectory()
+          ).getDirectoryHandle("ghanovex-vault", { create: true });
+          for await (const h of dir.values())
+            await dir.removeEntry(h.name, { recursive: true });
+          refreshOpfs();
+        };
+        $("btn-save-opfs").onclick = async () => {
+          const it = state.items[state.index];
+          if (it?.file) {
+            await writeOpfs(it.file);
+            refreshOpfs();
+          }
+        };
+
+        // Top Bar, Stage & Floating Circle Controls
+        $("header-pip-btn").onclick = () => pipEngine.open();
+        $("btn-stage-pip").onclick = () => pipEngine.open();
+        $("btn-prev").onclick = () => stepItem(-1);
+        $("btn-next").onclick = () => stepItem(1);
+        $("btn-stage-mute").onclick = () => {
+          state.muted = !state.muted;
+          renderAll();
+          pipEngine.sync(false);
+        };
+        $("btn-stage-auto").onclick = () => {
+          state.autoSwitch = !state.autoSwitch;
+          renderAll();
+          pipEngine.sync(false);
+        };
+        $("pip-circle").onclick = () => {
+          state.pipHidden = false;
+          renderOverlayPip();
+        };
+        // Stage PiP Filter & Add Dropdowns
+        $("btn-stage-filter").onclick = (e) => {
+          e.stopPropagation();
+          const fm = $("stage-filter-menu");
+          $("stage-add-menu").classList.add("hidden");
+          const opening = fm.classList.contains("hidden");
+          fm.innerHTML = "";
+          PIP_FILTER_OPTIONS.forEach((opt) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "pip-dd-opt" + (state.pipFilter === opt.value ? " on" : "");
+            b.innerHTML = "<span>" + opt.label + '</span><span class="mono" style="opacity:.7">' + countPipFilter(opt.value) + "</span>";
+            b.onclick = (ev) => {
+              ev.stopPropagation();
+              fm.classList.add("hidden");
+              selectPipFilter(opt.value);
+            };
+            fm.append(b);
+          });
+          fm.classList.toggle("hidden", !opening);
+        };
+        $("btn-stage-add").onclick = (e) => {
+          e.stopPropagation();
+          const am = $("stage-add-menu");
+          $("stage-filter-menu").classList.add("hidden");
+          const opening = am.classList.contains("hidden");
+          am.innerHTML = "";
+          const r1 = document.createElement("div");
+          r1.className = "row";
+          const bf = document.createElement("button");
+          bf.type = "button"; bf.className = "btn-primary"; bf.style.cssText = "flex:1;min-height:32px;padding:4px 8px";
+          bf.textContent = "Add Folder";
+          bf.onclick = (ev) => { ev.stopPropagation(); am.classList.add("hidden"); $("btn-pc-folder").click(); };
+          const bl = document.createElement("button");
+          bl.type = "button"; bl.className = "btn-outline"; bl.style.cssText = "flex:1;min-height:32px;padding:4px 8px";
+          bl.textContent = "Add Files";
+          bl.onclick = (ev) => { ev.stopPropagation(); am.classList.add("hidden"); $("btn-dir-pick").click(); };
+          r1.append(bf, bl);
+          const r2 = document.createElement("div");
+          r2.className = "row";
+          const sel = document.createElement("select");
+          sel.style.cssText = "flex:1;min-height:32px;padding:4px 6px;font-size:11px";
+          sel.innerHTML = $("mobile-cat").innerHTML;
+          sel.value = $("mobile-cat").value;
+          const bo = document.createElement("button");
+          bo.type = "button"; bo.className = "btn-outline"; bo.style.cssText = "min-height:32px;padding:4px 8px";
+          bo.textContent = "Open";
+          bo.onclick = (ev) => { ev.stopPropagation(); $("mobile-cat").value = sel.value; am.classList.add("hidden"); $("btn-mobile-open").click(); };
+          r2.append(sel, bo);
+          const bc = document.createElement("button");
+          bc.type = "button"; bc.className = "btn-outline"; bc.style.cssText = "width:100%;min-height:32px;padding:4px 8px";
+          bc.textContent = "Capture Running Game / App";
+          bc.onclick = (ev) => { ev.stopPropagation(); am.classList.add("hidden"); $("btn-capture-game").click(); };
+          am.append(r1, r2, bc);
+          am.classList.toggle("hidden", !opening);
+        };
+        document.addEventListener("pointerdown", (e) => {
+          if (!e.target?.closest?.(".pip-menu-wrap")) {
+            $("stage-filter-menu")?.classList.add("hidden");
+            $("stage-add-menu")?.classList.add("hidden");
+          }
+        });
+
+        document.querySelectorAll("nav button").forEach((btn) => {
+          btn.onclick = () => {
+            document
+              .querySelectorAll("nav button")
+              .forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            ["library", "web", "opfs"].forEach((t) =>
+              $("tab-" + t).classList.toggle("hidden", btn.dataset.tab !== t),
+            );
+            if (btn.dataset.tab === "opfs") refreshOpfs();
+          };
+        });
+
+        renderAll();
+        refreshOpfs();
+      })();
+    </script>
+  </body>
+</html>
